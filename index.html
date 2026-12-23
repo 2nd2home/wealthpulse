@@ -67,50 +67,80 @@
 
     <!-- Sticky Top Header -->
     <header class="sticky top-0 z-30 backdrop-blur-xl bg-[#070b14]/88 border-b border-slate-800/70 px-4 py-3">
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
-            <i data-lucide="trending-up" class="w-5 h-5 text-white"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">智匯資產</h1>
-              <span id="liveBadge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>
-                即時模擬
-              </span>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <!-- Row 1: Brand + Always-Visible Core Action Icons (隱私 / 即時報價 / 資安管理) -->
+        <div class="flex items-center justify-between gap-2 min-w-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-indigo-500 flex items-center justify-center shadow-lg shadow-sky-500/20 shrink-0">
+              <i data-lucide="trending-up" class="w-5 h-5 text-white"></i>
             </div>
-            <p class="text-[11px] text-slate-400 tabular-nums truncate">
-              USD/TWD <span id="headerFx" class="text-slate-200 font-medium">33.129</span> · <span id="lastTickTime">基準 2026/12/23</span>
-            </p>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">智匯資產</h1>
+                <span id="liveBadge" class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 shrink-0">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>
+                  即時模擬
+                </span>
+              </div>
+              <p class="text-[11px] text-slate-400 tabular-nums truncate">
+                USD/TWD <span id="headerFx" class="text-slate-200 font-medium">33.129</span> · <span id="lastTickTime">基準 2026/12/23</span>
+              </p>
+            </div>
+          </div>
+
+          <!-- Always-visible on mobile top-right -->
+          <div class="flex sm:hidden items-center gap-1.5 shrink-0">
+            <button data-proxy-click="btnTogglePrivacy" type="button" title="金額隱私遮蔽" aria-label="隱私遮蔽" class="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-slate-200 transition">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+            <button data-proxy-click="btnOpenApi" type="button" title="即時報價 API 連線設定" aria-label="即時報價" class="p-2 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-sky-300 transition">
+              <i data-lucide="radio" class="w-4 h-4"></i>
+            </button>
+            <button data-proxy-click="btnOpenSecurity" type="button" title="資安管理與帳號鎖定" aria-label="資安管理" class="p-2 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 transition">
+              <i data-lucide="shield-check" class="w-4 h-4"></i>
+            </button>
           </div>
         </div>
 
-        <div class="flex items-center gap-1.5 shrink-0">
+        <!-- Row 2 (mobile) / Right Side (desktop): Utility Controls + Desktop Icons -->
+        <div class="flex items-center flex-wrap gap-1.5 sm:shrink-0">
           <button id="btnToggleLive" type="button" title="切換即時模擬跳動" class="px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-slate-200 flex items-center gap-1 transition">
             <i data-lucide="activity" class="w-3.5 h-3.5 text-emerald-400"></i>
-            <span class="hidden sm:inline" id="liveToggleLabel">暫停跳動</span>
+            <span id="liveToggleLabel">暫停跳動</span>
           </button>
           <button id="btnToggleCurrency" type="button" title="切換顯示幣別" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/30 text-sky-300 tabular-nums transition">
             TWD
           </button>
-          <button id="btnTogglePrivacy" type="button" title="金額隱私遮蔽" class="p-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-slate-200 transition">
-            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-          </button>
-          <button id="btnOpenApi" type="button" title="即時報價 API 連線設定" class="p-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 transition">
-            <i data-lucide="radio" class="w-3.5 h-3.5"></i>
-          </button>
-          <button id="btnOpenSecurity" type="button" title="資安管理與帳號鎖定" class="p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 transition">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
-          </button>
           <button id="btnToggleColorMode" type="button" title="切換紅漲綠跌 / 綠漲紅跌" class="px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-slate-200 transition">
             <span id="colorModeLabel">台股配色</span>
+          </button>
+          <button id="btnTogglePrivacy" type="button" title="金額隱私遮蔽" aria-label="隱私遮蔽" class="hidden sm:inline-flex items-center justify-center p-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 text-slate-200 transition">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="btnOpenApi" type="button" title="即時報價 API 連線設定" aria-label="即時報價" class="hidden sm:inline-flex items-center justify-center p-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 transition">
+            <i data-lucide="radio" class="w-3.5 h-3.5"></i>
+          </button>
+          <button id="btnOpenSecurity" type="button" title="資安管理與帳號鎖定" aria-label="資安管理" class="hidden sm:inline-flex items-center justify-center p-1.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/35 text-emerald-300 transition">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
           </button>
         </div>
       </div>
 
       <!-- Market Ticker Strip -->
       <div id="tickerStrip" class="mt-2.5 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 text-[11px] tabular-nums"></div>
+
+      <!-- Global Owner Filter Bar (全部 / mo / mi) -->
+      <div class="mt-2 flex items-center justify-between gap-2 pt-2 border-t border-slate-800/60">
+        <span class="text-[10px] font-medium text-slate-400 flex items-center gap-1">
+          <i data-lucide="users" class="w-3 h-3 text-sky-400"></i>
+          人員檢視範圍
+        </span>
+        <div id="ownerFilterBar" class="flex items-center gap-1 bg-slate-900/90 border border-slate-700/80 rounded-xl p-0.5 text-[11px]">
+          <button data-owner-filter="ALL" type="button" class="owner-filter-btn px-3 py-1 rounded-lg font-semibold transition">全部</button>
+          <button data-owner-filter="mo" type="button" class="owner-filter-btn px-3 py-1 rounded-lg font-semibold transition">mo</button>
+          <button data-owner-filter="mi" type="button" class="owner-filter-btn px-3 py-1 rounded-lg font-semibold transition">mi</button>
+        </div>
+      </div>
     </header>
 
     <!-- Main Scroll Content -->
@@ -586,7 +616,14 @@
           <div id="presetChips" class="flex flex-wrap gap-1.5"></div>
         </div>
 
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label class="block text-slate-300 mb-1 font-medium">歸屬人員 *</label>
+            <select id="fieldOwner" class="w-full px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-sky-500">
+              <option value="mo">mo</option>
+              <option value="mi">mi</option>
+            </select>
+          </div>
           <div>
             <label class="block text-slate-300 mb-1 font-medium">資產類別</label>
             <select id="fieldType" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-sky-500">
@@ -689,6 +726,15 @@
             <label class="block text-slate-300 mb-1 font-medium">收入名稱 *</label>
             <input id="pFieldName" type="text" required placeholder="例如 套房租金 / 版稅" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-amber-400" />
           </div>
+          <div>
+            <label class="block text-slate-300 mb-1 font-medium">歸屬人員 *</label>
+            <select id="pFieldOwner" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-amber-400">
+              <option value="mo">mo</option>
+              <option value="mi">mi</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-slate-300 mb-1 font-medium">收入類別</label>
             <select id="pFieldCategory" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-amber-400">
@@ -924,20 +970,20 @@
     };
 
     const DEFAULT_HOLDINGS = [
-      { id: 'h-2330', symbol: '2330', name: '台積電', type: 'TW', currency: 'TWD', shares: 300, avgCost: 1680, price: 2075, prevClose: 2145, high52: 2705, low52: 1470, divYield: 1.40, sector: '半導體' },
-      { id: 'h-0050', symbol: '0050', name: '元大台灣50', type: 'TW', currency: 'TWD', shares: 4000, avgCost: 76.50, price: 87.20, prevClose: 90.45, high52: 120.80, low52: 63.50, divYield: 1.72, sector: '指數ETF' },
-      { id: 'h-00878', symbol: '00878', name: '國泰永續高股息', type: 'TW', currency: 'TWD', shares: 8000, avgCost: 24.80, price: 27.41, prevClose: 27.97, high52: 38.31, low52: 21.28, divYield: 11.16, sector: '高股息ETF' },
-      { id: 'h-voo', symbol: 'VOO', name: 'Vanguard S&P 500', type: 'US', currency: 'USD', shares: 12, avgCost: 590.00, price: 669.94, prevClose: 672.50, high52: 718.47, low52: 578.46, divYield: 1.06, sector: '指數ETF' },
-      { id: 'h-aapl', symbol: 'AAPL', name: '蘋果', type: 'US', currency: 'USD', shares: 25, avgCost: 285.00, price: 341.54, prevClose: 342.01, high52: 360.83, low52: 243.42, divYield: 0.32, sector: '科技' },
-      { id: 'h-nvda', symbol: 'NVDA', name: '輝達', type: 'US', currency: 'USD', shares: 40, avgCost: 122.00, price: 134.93, prevClose: 141.44, high52: null, low52: null, divYield: 0, sector: '半導體' },
-      { id: 'h-cash-twd', symbol: 'CASH-TWD', name: '台幣活存 / 定存', type: 'CASH', currency: 'TWD', shares: 250000, avgCost: 1, price: 1, prevClose: 1, high52: null, low52: null, divYield: 1.50, sector: '現金' },
-      { id: 'h-00679b', symbol: '00679B', name: '元大美債20年', type: 'BOND', currency: 'TWD', shares: 6000, avgCost: 27.20, price: 26.50, prevClose: 26.56, high52: null, low52: null, divYield: 4.20, sector: '公債ETF' },
-      { id: 'h-tlt', symbol: 'TLT', name: 'iShares 20+年美債', type: 'BOND', currency: 'USD', shares: 20, avgCost: 82.50, price: 79.88, prevClose: 79.98, high52: 90.86, low52: 76.43, divYield: 4.87, sector: '美國長債' },
-      { id: 'h-fund-tw', symbol: 'FUND-TW', name: '全球科技基金(範例)', type: 'FUND', currency: 'TWD', shares: 5000, avgCost: 28.50, price: 31.20, prevClose: 31.05, high52: null, low52: null, divYield: 0, sector: '股票型基金' },
-      { id: 'h-cash-usd', symbol: 'CASH-USD', name: '美元活存 / 備用金', type: 'CASH', currency: 'USD', shares: 3500, avgCost: 1, price: 1, prevClose: 1, high52: null, low52: null, divYield: 3.80, sector: '現金' }
+      { id: 'h-2330', owner: 'mo', symbol: '2330', name: '台積電', type: 'TW', currency: 'TWD', shares: 300, avgCost: 1680, price: 2075, prevClose: 2145, high52: 2705, low52: 1470, divYield: 1.40, sector: '半導體' },
+      { id: 'h-0050', owner: 'mi', symbol: '0050', name: '元大台灣50', type: 'TW', currency: 'TWD', shares: 4000, avgCost: 76.50, price: 87.20, prevClose: 90.45, high52: 120.80, low52: 63.50, divYield: 1.72, sector: '指數ETF' },
+      { id: 'h-00878', owner: 'mi', symbol: '00878', name: '國泰永續高股息', type: 'TW', currency: 'TWD', shares: 8000, avgCost: 24.80, price: 27.41, prevClose: 27.97, high52: 38.31, low52: 21.28, divYield: 11.16, sector: '高股息ETF' },
+      { id: 'h-voo', owner: 'mo', symbol: 'VOO', name: 'Vanguard S&P 500', type: 'US', currency: 'USD', shares: 12, avgCost: 590.00, price: 669.94, prevClose: 672.50, high52: 718.47, low52: 578.46, divYield: 1.06, sector: '指數ETF' },
+      { id: 'h-aapl', owner: 'mi', symbol: 'AAPL', name: '蘋果', type: 'US', currency: 'USD', shares: 25, avgCost: 285.00, price: 341.54, prevClose: 342.01, high52: 360.83, low52: 243.42, divYield: 0.32, sector: '科技' },
+      { id: 'h-nvda', owner: 'mo', symbol: 'NVDA', name: '輝達', type: 'US', currency: 'USD', shares: 40, avgCost: 122.00, price: 134.93, prevClose: 141.44, high52: null, low52: null, divYield: 0, sector: '半導體' },
+      { id: 'h-cash-twd', owner: 'mo', symbol: 'CASH-TWD', name: '台幣活存 / 定存', type: 'CASH', currency: 'TWD', shares: 250000, avgCost: 1, price: 1, prevClose: 1, high52: null, low52: null, divYield: 1.50, sector: '現金' },
+      { id: 'h-00679b', owner: 'mi', symbol: '00679B', name: '元大美債20年', type: 'BOND', currency: 'TWD', shares: 6000, avgCost: 27.20, price: 26.50, prevClose: 26.56, high52: null, low52: null, divYield: 4.20, sector: '公債ETF' },
+      { id: 'h-tlt', owner: 'mo', symbol: 'TLT', name: 'iShares 20+年美債', type: 'BOND', currency: 'USD', shares: 20, avgCost: 82.50, price: 79.88, prevClose: 79.98, high52: 90.86, low52: 76.43, divYield: 4.87, sector: '美國長債' },
+      { id: 'h-fund-tw', owner: 'mi', symbol: 'FUND-TW', name: '全球科技基金(範例)', type: 'FUND', currency: 'TWD', shares: 5000, avgCost: 28.50, price: 31.20, prevClose: 31.05, high52: null, low52: null, divYield: 0, sector: '股票型基金' },
+      { id: 'h-cash-usd', owner: 'mi', symbol: 'CASH-USD', name: '美元活存 / 備用金', type: 'CASH', currency: 'USD', shares: 3500, avgCost: 1, price: 1, prevClose: 1, high52: null, low52: null, divYield: 3.80, sector: '現金' }
     ];
 
-    const STORAGE_KEY = 'wealthpulse_state_v3';
+    const STORAGE_KEY = 'wealthpulse_state_v4';
 
     const state = {
       currency: 'TWD',
@@ -945,6 +991,7 @@
       liveSim: true,
       fxRate: BASELINE_FX,
       activeTab: 'dashboard',
+      ownerFilter: 'ALL', // 'ALL' | 'mo' | 'mi'
       filterType: 'ALL',
       searchQuery: '',
       allocGroup: 'market', // 'market' or 'sector'
@@ -957,8 +1004,8 @@
         includeNhi: true
       },
       passiveIncome: [
-        { id: 'p-rent-demo', name: '停車位/套房出租(範例)', category: '房租收入', amount: 3500, currency: 'TWD', freq: 'monthly', startMonth: 1, taxRate: 0 },
-        { id: 'p-royalty-demo', name: '數位創作/版稅(範例)', category: '副業 / 版稅', amount: 12000, currency: 'TWD', freq: 'semiannual', startMonth: 6, taxRate: 10 }
+        { id: 'p-rent-demo', owner: 'mo', name: '停車位/套房出租(範例)', category: '房租收入', amount: 3500, currency: 'TWD', freq: 'monthly', startMonth: 1, taxRate: 0 },
+        { id: 'p-royalty-demo', owner: 'mi', name: '數位創作/版稅(範例)', category: '副業 / 版稅', amount: 12000, currency: 'TWD', freq: 'semiannual', startMonth: 6, taxRate: 10 }
       ],
       security: {
         enabled: false,
@@ -1021,6 +1068,7 @@
         if (typeof parsed.fxRate === 'number' && parsed.fxRate > 15 && parsed.fxRate < 50) state.fxRate = parsed.fxRate;
         if (parsed.forecast) state.forecast = { ...state.forecast, ...parsed.forecast };
         if (parsed.rebalanceProfile && REBALANCE_PROFILES[parsed.rebalanceProfile]) state.rebalanceProfile = parsed.rebalanceProfile;
+        if (parsed.ownerFilter) state.ownerFilter = parsed.ownerFilter;
         if (parsed.trendFilter) state.trendFilter = parsed.trendFilter;
         if (parsed.tax) state.tax = { ...state.tax, ...parsed.tax };
         if (Array.isArray(parsed.passiveIncome)) state.passiveIncome = parsed.passiveIncome;
@@ -1040,6 +1088,7 @@
           holdings: state.holdings,
           forecast: state.forecast,
           rebalanceProfile: state.rebalanceProfile,
+          ownerFilter: state.ownerFilter,
           trendFilter: state.trendFilter,
           tax: state.tax,
           passiveIncome: state.passiveIncome,
@@ -1123,7 +1172,8 @@
       const byType = { TW: 0, US: 0, FUND: 0, BOND: 0, CASH: 0, OTHER: 0 };
       const bySector = {};
 
-      const enriched = state.holdings.map(h => {
+      const visibleHoldings = state.holdings.filter(h => state.ownerFilter === 'ALL' || (h.owner || 'mo') === state.ownerFilter);
+      const enriched = visibleHoldings.map(h => {
         const mvNative = h.shares * h.price;
         const costNative = h.shares * h.avgCost;
         const mv = toBase(mvNative, h.currency);
@@ -1181,6 +1231,12 @@
       if (t === 'BOND') return '債券';
       if (t === 'CASH') return '現金';
       return '其他';
+    }
+
+    function ownerBadgeClass(owner) {
+      return owner === 'mi'
+        ? 'bg-pink-500/15 text-pink-300 border-pink-500/35'
+        : 'bg-cyan-500/15 text-cyan-300 border-cyan-500/35';
     }
 
     function typeBadgeClass(t) {
@@ -1305,8 +1361,21 @@
       if (fxTabEl) fxTabEl.textContent = state.fxRate.toFixed(3);
 
       document.getElementById('btnToggleCurrency').textContent = state.currency;
-      document.getElementById('heroCurrencyTag').textContent = state.currency === 'TWD' ? '新台幣 TWD' : '美元 USD';
+      const scopeTxt = state.ownerFilter === 'ALL' ? '全部人員' : `人員: ${state.ownerFilter}`;
+      document.getElementById('heroCurrencyTag').textContent = `${scopeTxt} · ${state.currency === 'TWD' ? '新台幣 TWD' : '美元 USD'}`;
       document.getElementById('colorModeLabel').textContent = state.colorMode === 'tw' ? '台股配色' : '美股配色';
+      document.querySelectorAll('.owner-filter-btn').forEach(btn => {
+        const active = btn.dataset.ownerFilter === state.ownerFilter;
+        const isMi = btn.dataset.ownerFilter === 'mi';
+        const isMo = btn.dataset.ownerFilter === 'mo';
+        btn.className = `owner-filter-btn px-3 py-1 rounded-lg font-semibold transition ${
+          active
+            ? (isMi ? 'bg-pink-500/25 text-pink-200 border border-pink-400/50'
+               : isMo ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/50'
+               : 'bg-sky-500/25 text-sky-200 border border-sky-400/50')
+            : 'text-slate-400 hover:text-slate-200 border border-transparent'
+        }`;
+      });
 
       const liveBadge = document.getElementById('liveBadge');
       const liveLabel = document.getElementById('liveToggleLabel');
@@ -1557,7 +1626,7 @@
       // Merge custom passive income items
       let customGross = 0;
       let customTax = 0;
-      (state.passiveIncome || []).forEach(p => {
+      (state.passiveIncome || []).filter(p => state.ownerFilter === 'ALL' || (p.owner || 'mo') === state.ownerFilter).forEach(p => {
         const months = getFreqMonths(p.freq, Number(p.startMonth) || 1);
         const amtBase = toBase(Number(p.amount) || 0, p.currency || 'TWD');
         const taxRate = Math.max(0, Math.min(0.5, (Number(p.taxRate) || 0) / 100));
@@ -1636,7 +1705,9 @@
         return;
       }
       const freqMap = { monthly: '每月', quarterly: '每季', semiannual: '每半年', annual: '每年' };
-      wrap.innerHTML = state.passiveIncome.map(p => {
+      const list = state.passiveIncome.filter(p => state.ownerFilter === 'ALL' || (p.owner || 'mo') === state.ownerFilter);
+      if (list.length === 0) { wrap.innerHTML = `<div class="p-6 text-center text-xs text-slate-400 border border-dashed border-slate-800 rounded-xl">此人員篩選下尚無自訂被動收入。</div>`; return; }
+      wrap.innerHTML = list.map(p => {
         const months = getFreqMonths(p.freq, Number(p.startMonth) || 1);
         const annualAmt = toBase((Number(p.amount) || 0) * months.length, p.currency || 'TWD');
         const netAnnual = annualAmt * (1 - (Number(p.taxRate) || 0) / 100);
@@ -1645,6 +1716,7 @@
             <div class="min-w-0">
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span class="text-xs font-bold text-white truncate">${sanitizeText(p.name)}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded border font-bold ${ownerBadgeClass(p.owner || 'mo')}">${p.owner || 'mo'}</span>
                 <span class="text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30">${sanitizeText(p.category)}</span>
               </div>
               <p class="text-[10px] text-slate-400 mt-1 tabular-nums">
@@ -1979,6 +2051,7 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="text-sm font-extrabold text-white">${h.symbol}</span>
+                  <span class="text-[10px] px-1.5 py-0.5 rounded border font-bold ${ownerBadgeClass(h.owner || 'mo')}">${h.owner || 'mo'}</span>
                   <span class="text-[10px] px-1.5 py-0.5 rounded border font-semibold ${typeBadgeClass(h.type)}">${typeLabel(h.type)}</span>
                   <span class="text-xs text-slate-300 truncate">${h.name}</span>
                 </div>
@@ -2391,6 +2464,15 @@
         const sec = document.getElementById(`tab-${t}`);
         if (sec) sec.classList.toggle('hidden', t !== tabName);
       });
+      document.querySelectorAll('.owner-filter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.ownerFilter = btn.dataset.ownerFilter;
+          saveState();
+          renderAll();
+          showToast(state.ownerFilter === 'ALL' ? '顯示全部人員資產' : `已切換為 ${state.ownerFilter} 專屬資產與圖表`);
+        });
+      });
+
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const active = btn.dataset.tab === tabName;
         btn.className = `nav-btn flex flex-col items-center justify-center gap-1 text-[11px] font-medium transition ${
@@ -2434,6 +2516,7 @@
       document.getElementById('modalTitle').textContent = '新增資產';
       document.getElementById('editAssetId').value = '';
       document.getElementById('assetForm').reset();
+      document.getElementById('fieldOwner').value = state.ownerFilter === 'mi' ? 'mi' : 'mo';
       document.getElementById('fieldType').value = 'TW';
       document.getElementById('fieldCurrency').value = 'TWD';
       document.getElementById('fieldYield').value = '0';
@@ -2449,6 +2532,7 @@
       if (!h) return;
       document.getElementById('modalTitle').textContent = `編輯 ${h.symbol} ${h.name}`;
       document.getElementById('editAssetId').value = h.id;
+      document.getElementById('fieldOwner').value = h.owner || 'mo';
       document.getElementById('fieldType').value = h.type;
       document.getElementById('fieldCurrency').value = h.currency;
       document.getElementById('fieldSymbol').value = h.symbol;
@@ -2498,6 +2582,7 @@
         const item = state.passiveIncome.find(x => x.id === id);
         if (!item) return;
         document.getElementById('passiveModalTitle').textContent = '編輯被動收入';
+        document.getElementById('pFieldOwner').value = item.owner || 'mo';
         document.getElementById('pFieldName').value = item.name;
         document.getElementById('pFieldCategory').value = item.category;
         document.getElementById('pFieldAmount').value = item.amount;
@@ -2509,6 +2594,7 @@
       } else {
         document.getElementById('passiveModalTitle').textContent = '新增自訂被動收入';
         document.getElementById('passiveForm').reset();
+        document.getElementById('pFieldOwner').value = state.ownerFilter === 'mi' ? 'mi' : 'mo';
         document.getElementById('pFieldTaxRate').value = '0';
         document.getElementById('btnDeletePassive').classList.add('hidden');
       }
@@ -2613,6 +2699,14 @@
       document.getElementById('btnGoForecast').addEventListener('click', () => switchTab('forecast'));
       const goPassiveBtn = document.getElementById('btnGoPassive');
       if (goPassiveBtn) goPassiveBtn.addEventListener('click', () => switchTab('passive'));
+
+      // Mobile top-right proxy buttons -> trigger primary handlers
+      document.querySelectorAll('[data-proxy-click]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = document.getElementById(btn.dataset.proxyClick);
+          if (target) target.click();
+        });
+      });
 
       // Privacy mask
       document.getElementById('btnTogglePrivacy').addEventListener('click', () => {
@@ -2732,6 +2826,7 @@
         const id = document.getElementById('editPassiveId').value;
         const obj = {
           id: id || `p-${Date.now()}`,
+          owner: document.getElementById('pFieldOwner').value || 'mo',
           name: sanitizeText(document.getElementById('pFieldName').value),
           category: sanitizeText(document.getElementById('pFieldCategory').value),
           amount: Number(document.getElementById('pFieldAmount').value),
@@ -2811,6 +2906,7 @@
         const preset = MARKET_PRESETS[symbol];
         const newObj = {
           id: id || `h-${Date.now()}`,
+          owner: document.getElementById('fieldOwner').value || 'mo',
           type: document.getElementById('fieldType').value,
           currency: document.getElementById('fieldCurrency').value,
           symbol,
