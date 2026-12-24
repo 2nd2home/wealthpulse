@@ -82,8 +82,14 @@
                   即時模擬
                 </span>
               </div>
-              <p class="text-[11px] text-slate-400 tabular-nums truncate">
-                USD/TWD <span id="headerFx" class="text-slate-200 font-medium">33.129</span> · <span id="lastTickTime">基準 2026/12/23</span>
+              <p class="text-[11px] text-slate-400 tabular-nums truncate flex items-center gap-1 flex-wrap">
+                <button id="btnHeaderFx" type="button" title="切換即時/手動匯率" class="inline-flex items-center gap-1 hover:text-sky-300 transition">
+                  <span>USD/TWD</span>
+                  <span id="headerFx" class="text-slate-100 font-semibold">33.129</span>
+                  <span id="headerFxModeBadge" class="text-[9px] px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/35">即時</span>
+                </button>
+                <span class="text-slate-600">·</span>
+                <span id="lastTickTime">基準 2026/12/23</span>
               </p>
             </div>
           </div>
@@ -826,19 +832,36 @@
     </div>
   </div>
 
-  <!-- FX Modal -->
+  <!-- FX Modal (Live / Manual Toggle) -->
   <div id="fxModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-    <div class="w-full max-w-xs bg-[#0f172a] border border-slate-700/80 rounded-2xl p-5 space-y-4 shadow-2xl">
+    <div class="w-full max-w-xs bg-[#0f172a] border border-sky-500/35 rounded-2xl p-5 space-y-3.5 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-sm font-bold text-white">調整 USD/TWD 匯率</h3>
+        <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+          <i data-lucide="arrow-left-right" class="w-4 h-4 text-sky-400"></i>
+          USD/TWD 匯率設定
+        </h3>
         <button id="btnCloseFx" type="button" class="text-slate-400 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
       </div>
-      <div>
-        <label class="block text-xs text-slate-400 mb-1">目前美元兌新台幣匯率</label>
-        <input id="inputFxRate" type="number" step="0.001" min="20" max="45" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white tabular-nums text-sm focus:outline-none focus:border-sky-500" />
+
+      <!-- Mode Toggle -->
+      <div class="grid grid-cols-2 gap-1 bg-slate-900/90 border border-slate-800 rounded-xl p-1 text-xs">
+        <button id="btnFxModeLive" type="button" class="py-1.5 rounded-lg font-bold transition">即時匯率</button>
+        <button id="btnFxModeManual" type="button" class="py-1.5 rounded-lg font-bold transition">手動匯率</button>
       </div>
-      <button id="btnSaveFx" type="button" class="w-full py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
-        套用匯率
+
+      <div class="p-2.5 rounded-xl bg-slate-900/75 border border-slate-800 flex items-center justify-between text-xs tabular-nums">
+        <span class="text-slate-400">目前即時/基準匯率</span>
+        <span id="fxModalLiveVal" class="font-bold text-emerald-300">33.129</span>
+      </div>
+
+      <div id="fxManualInputWrap">
+        <label class="block text-xs text-slate-300 mb-1 font-medium">手動指定匯率 (USD → TWD)</label>
+        <input id="inputFxRate" type="number" step="0.001" min="20" max="45" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white tabular-nums text-sm focus:outline-none focus:border-amber-400" />
+        <p class="text-[10px] text-slate-500 mt-1">切換為手動模式後，即時更新不會覆蓋此數值，並立即重算所有資產、配息與圖表。</p>
+      </div>
+
+      <button id="btnSaveFx" type="button" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition shadow-lg shadow-sky-500/20">
+        套用並重算資產
       </button>
     </div>
   </div>
@@ -1184,6 +1207,9 @@
       currency: 'TWD',
       colorMode: 'tw', // 'tw' (red up, green down) or 'us' (green up, red down)
       liveSim: true,
+      fxMode: 'live', // 'live' | 'manual'
+      liveFxRate: BASELINE_FX,
+      manualFxRate: BASELINE_FX,
       fxRate: BASELINE_FX,
       activeTab: 'dashboard',
       ownerFilter: 'ALL', // 'ALL' | 'mo' | 'mi'
@@ -1278,7 +1304,11 @@
         }
         if (parsed.currency === 'USD' || parsed.currency === 'TWD') state.currency = parsed.currency;
         if (parsed.colorMode === 'tw' || parsed.colorMode === 'us') state.colorMode = parsed.colorMode;
+        if (typeof parsed.liveFxRate === 'number' && parsed.liveFxRate > 15 && parsed.liveFxRate < 50) state.liveFxRate = parsed.liveFxRate;
+        if (typeof parsed.manualFxRate === 'number' && parsed.manualFxRate > 15 && parsed.manualFxRate < 50) state.manualFxRate = parsed.manualFxRate;
+        if (parsed.fxMode === 'manual' || parsed.fxMode === 'live') state.fxMode = parsed.fxMode;
         if (typeof parsed.fxRate === 'number' && parsed.fxRate > 15 && parsed.fxRate < 50) state.fxRate = parsed.fxRate;
+        state.fxRate = state.fxMode === 'manual' ? state.manualFxRate : state.liveFxRate;
         if (parsed.forecast) state.forecast = { ...state.forecast, ...parsed.forecast };
         if (parsed.rebalanceProfile && REBALANCE_PROFILES[parsed.rebalanceProfile]) state.rebalanceProfile = parsed.rebalanceProfile;
         if (parsed.ownerFilter) state.ownerFilter = parsed.ownerFilter;
@@ -1303,6 +1333,9 @@
         localStorage.setItem(STORAGE_KEY, JSON.stringify({
           currency: state.currency,
           colorMode: state.colorMode,
+          fxMode: state.fxMode,
+          liveFxRate: state.liveFxRate,
+          manualFxRate: state.manualFxRate,
           fxRate: state.fxRate,
           holdings: state.holdings,
           forecast: state.forecast,
@@ -1478,7 +1511,8 @@
     // =========================================================================
     function tickPrices() {
       // Gently drift FX ±0.03%
-      state.fxRate = Math.max(28, Math.min(38, Number((state.fxRate * (1 + (Math.random() - 0.5) * 0.0006)).toFixed(3))));
+      state.liveFxRate = Math.max(28, Math.min(38, Number((state.liveFxRate * (1 + (Math.random() - 0.5) * 0.0006)).toFixed(3))));
+      if (state.fxMode !== 'manual') state.fxRate = state.liveFxRate;
       // Gently tick non-cash assets ±0.35%
       state.holdings.forEach(h => {
         if (h.type === 'CASH') return;
@@ -1528,7 +1562,8 @@
         if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
         const data = await resp.json();
         if (data && typeof data.fx === 'number' && data.fx > 15 && data.fx < 50) {
-          state.fxRate = Number(data.fx.toFixed(3));
+          state.liveFxRate = Number(data.fx.toFixed(3));
+          if (state.fxMode !== 'manual') state.fxRate = state.liveFxRate;
         }
         let updatedCount = 0;
         if (data && data.quotes && typeof data.quotes === 'object') {
@@ -1603,8 +1638,18 @@
     // =========================================================================
     function renderHeaderAndTicker() {
       document.getElementById('headerFx').textContent = state.fxRate.toFixed(3);
+      const fxBadge = document.getElementById('headerFxModeBadge');
+      if (fxBadge) {
+        if (state.fxMode === 'manual') {
+          fxBadge.textContent = '手動';
+          fxBadge.className = 'text-[9px] px-1 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        } else {
+          fxBadge.textContent = '即時';
+          fxBadge.className = 'text-[9px] px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/35';
+        }
+      }
       const fxTabEl = document.getElementById('fxLabelInTab');
-      if (fxTabEl) fxTabEl.textContent = state.fxRate.toFixed(3);
+      if (fxTabEl) fxTabEl.textContent = `${state.fxRate.toFixed(3)} · ${state.fxMode === 'manual' ? '手動' : '即時'}`;
 
       document.getElementById('btnToggleCurrency').textContent = state.currency;
       const scopeTxt = state.ownerFilter === 'ALL' ? '全部人員' : `人員: ${state.ownerFilter}`;
@@ -3716,26 +3761,61 @@
         showToast('已還原範例台美股投資組合');
       });
 
-      // FX modal
-      document.getElementById('btnEditFx').addEventListener('click', () => {
-        document.getElementById('inputFxRate').value = state.fxRate.toFixed(3);
+      // FX modal (Live / Manual toggle)
+      let pendingFxMode = state.fxMode;
+      function refreshFxModalUI() {
+        document.getElementById('fxModalLiveVal').textContent = state.liveFxRate.toFixed(3);
+        const bLive = document.getElementById('btnFxModeLive');
+        const bMan = document.getElementById('btnFxModeManual');
+        const inp = document.getElementById('inputFxRate');
+        if (pendingFxMode === 'manual') {
+          bMan.className = 'py-1.5 rounded-lg font-bold transition bg-amber-500/25 text-amber-200 border border-amber-400/50';
+          bLive.className = 'py-1.5 rounded-lg font-bold transition text-slate-400 hover:text-slate-200 border border-transparent';
+          inp.disabled = false;
+          inp.classList.remove('opacity-45');
+        } else {
+          bLive.className = 'py-1.5 rounded-lg font-bold transition bg-emerald-500/25 text-emerald-200 border border-emerald-400/50';
+          bMan.className = 'py-1.5 rounded-lg font-bold transition text-slate-400 hover:text-slate-200 border border-transparent';
+          inp.disabled = true;
+          inp.classList.add('opacity-45');
+        }
+      }
+      function openFxModal() {
+        pendingFxMode = state.fxMode;
+        document.getElementById('inputFxRate').value = (state.manualFxRate || state.fxRate).toFixed(3);
+        refreshFxModalUI();
         const m = document.getElementById('fxModal');
         m.classList.remove('hidden');
         m.classList.add('flex');
-      });
+      }
+      document.getElementById('btnEditFx').addEventListener('click', openFxModal);
+      const headerFxBtn = document.getElementById('btnHeaderFx');
+      if (headerFxBtn) headerFxBtn.addEventListener('click', openFxModal);
+      document.getElementById('btnFxModeLive').addEventListener('click', () => { pendingFxMode = 'live'; refreshFxModalUI(); });
+      document.getElementById('btnFxModeManual').addEventListener('click', () => { pendingFxMode = 'manual'; refreshFxModalUI(); });
       document.getElementById('btnCloseFx').addEventListener('click', () => {
         const m = document.getElementById('fxModal');
         m.classList.add('hidden');
         m.classList.remove('flex');
       });
       document.getElementById('btnSaveFx').addEventListener('click', () => {
-        const val = Number(document.getElementById('inputFxRate').value);
-        if (val >= 20 && val <= 45) {
-          state.fxRate = val;
-          saveState();
-          renderAll();
-          showToast(`匯率已更新為 ${val.toFixed(3)}`);
+        state.fxMode = pendingFxMode;
+        if (pendingFxMode === 'manual') {
+          const val = Number(document.getElementById('inputFxRate').value);
+          if (val >= 20 && val <= 45) {
+            state.manualFxRate = val;
+            state.fxRate = val;
+            showToast(`已切換手動匯率 ${val.toFixed(3)} 並重算全站資產`);
+          } else {
+            showToast('請輸入 20～45 之間的有效匯率');
+            return;
+          }
+        } else {
+          state.fxRate = state.liveFxRate;
+          showToast(`已切換回即時匯率 (${state.fxRate.toFixed(3)})`);
         }
+        saveState();
+        renderAll();
         const m = document.getElementById('fxModal');
         m.classList.add('hidden');
         m.classList.remove('flex');
