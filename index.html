@@ -681,6 +681,26 @@
           <div id="adviceList" class="space-y-2.5"></div>
         </div>
 
+        <!-- Per-Stock Technical / Market Trend Buy-Hold-Sell Signals -->
+        <div class="glass-card rounded-2xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3 class="text-sm font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="activity" class="w-4 h-4 text-cyan-400"></i>
+                個股／ETF 技術與趨勢操作建議（買 / 抱 / 賣）
+              </h3>
+              <p class="text-[10px] text-slate-400 mt-0.5">依歷史均線（MA60 季線）、52週高低位階與未實現報酬自動判讀，僅供決策參考，非個人化投資建議。</p>
+            </div>
+            <div id="signalFilterPills" class="flex items-center gap-1 bg-slate-900/90 border border-slate-800 rounded-xl p-0.5 text-[10px]">
+              <button data-sigfilter="ALL" type="button" class="sigfilter-btn px-2 py-1 rounded-lg font-semibold transition">全部</button>
+              <button data-sigfilter="BUY" type="button" class="sigfilter-btn px-2 py-1 rounded-lg font-semibold transition">買進</button>
+              <button data-sigfilter="HOLD" type="button" class="sigfilter-btn px-2 py-1 rounded-lg font-semibold transition">續抱</button>
+              <button data-sigfilter="SELL" type="button" class="sigfilter-btn px-2 py-1 rounded-lg font-semibold transition">減碼</button>
+            </div>
+          </div>
+          <div id="stockSignalList" class="space-y-2.5"></div>
+        </div>
+
         <!-- Rebalancer Tool -->
         <div class="glass-card rounded-2xl p-4 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
@@ -1253,6 +1273,10 @@
       'MSFT': { symbol: 'MSFT', name: '微軟', type: 'US', currency: 'USD', price: 458.91, prevClose: 458.76, high52: 559.15, low52: 349.20, pe: 23.96, divYield: 0.85, sector: '科技', volume: 35935, payoutMonths: [3, 6, 9, 12] },
       '00679B': { symbol: '00679B', name: '元大美債20年', type: 'BOND', currency: 'TWD', price: 26.50, prevClose: 26.56, high52: null, low52: null, pe: null, divYield: 4.20, sector: '公債ETF', volume: 10322000, payoutMonths: [3, 6, 9, 12] },
       '00937B': { symbol: '00937B', name: '群益ESG投等債20+', type: 'BOND', currency: 'TWD', price: 14.29, prevClose: 14.28, high52: null, low52: null, pe: null, divYield: 5.89, sector: '投等債ETF', volume: 19321000, payoutMonths: [1,2,3,4,5,6,7,8,9,10,11,12] },
+      '00687B': { symbol: '00687B', name: '國泰20年美債', type: 'BOND', currency: 'TWD', price: 27.27, prevClose: 27.29, high52: null, low52: null, pe: null, divYield: 4.43, sector: '公債ETF', payoutMonths: [1,4,7,10] },
+      '00720B': { symbol: '00720B', name: '元大投資級公司債', type: 'BOND', currency: 'TWD', price: 32.22, prevClose: 32.22, high52: null, low52: null, pe: null, divYield: 5.74, sector: '投資級債ETF', payoutMonths: [2,5,8,11] },
+      '00725B': { symbol: '00725B', name: '國泰投資級公司債', type: 'BOND', currency: 'TWD', price: 34.03, prevClose: 34.03, high52: null, low52: null, pe: null, divYield: 5.76, sector: '投資級債ETF', payoutMonths: [2,5,8,11] },
+      '00751B': { symbol: '00751B', name: '元大AAA至A公司債', type: 'BOND', currency: 'TWD', price: 30.47, prevClose: 30.47, high52: null, low52: null, pe: null, divYield: 5.58, sector: '投資級債ETF', payoutMonths: [1,4,7,10] },
       'TLT': { symbol: 'TLT', name: 'iShares 20+年美債', type: 'BOND', currency: 'USD', price: 79.88, prevClose: 79.98, high52: 90.86, low52: 76.43, pe: null, divYield: 4.87, sector: '美國長債', volume: 56319, payoutMonths: [1,2,3,4,5,6,7,8,9,10,11,12] },
       'FUND-TW': { symbol: 'FUND-TW', name: '全球科技基金(範例)', type: 'FUND', currency: 'TWD', price: 31.20, prevClose: 31.05, high52: null, low52: null, pe: null, divYield: 0, sector: '股票型基金', isin: 'LU0119620416' }
     };
@@ -1278,6 +1302,10 @@
       '00878':  { freq: '季配',   perEvent: 1.25,   annualDps: 3.34,   exDate: '2026/11/17', payDate: '2026/12/11', payoutMonths: [3,6,9,12], note: '2026 四期合計 3.34 元 (0.42+0.66+1.01+1.25)' },
       '2317':   { freq: '年配',   perEvent: 7.1718, annualDps: 7.1718, exDate: '2026/07/02', payDate: '2026/07/31', payoutMonths: [7],        note: '2026 現金股利創新高 7.1718 元' },
       '00679B': { freq: '季配',   perEvent: 0.28,   annualDps: 1.12,   exDate: '2026/11/20', payDate: '2026/12/11', payoutMonths: [3,6,9,12], note: '海外利息 100%，免二代健保與綜所稅' },
+      '00687B': { freq: '季配',   perEvent: 0.331,  annualDps: 1.208,  exDate: '2026/12/16', payDate: '2027/01/12', payoutMonths: [1,4,7,10], note: '2026 四期合計 1.208 元（除息3/6/9/12月，發放1/4/7/10月）；海外利息免二代健保' },
+      '00720B': { freq: '季配',   perEvent: 0.46,   annualDps: 1.85,   exDate: '2026/10/22', payDate: '2026/11/11', payoutMonths: [2,5,8,11], note: '2026 四期合計 1.85 元（除息1/4/7/10月，發放2/5/8/11月）；海外利息免二代健保' },
+      '00725B': { freq: '季配',   perEvent: 0.49,   annualDps: 1.96,   exDate: '2026/10/19', payDate: '2026/11/12', payoutMonths: [2,5,8,11], note: '2026 四期合計 1.96 元（下期 2027/01/19 除息、02/19 發放）；海外利息免二代健保' },
+      '00751B': { freq: '季配',   perEvent: 0.43,   annualDps: 1.70,   exDate: '2026/12/21', payDate: '2027/01/11', payoutMonths: [1,4,7,10], note: '2026 四期合計 1.70 元（除息3/6/9/12月，發放1/4/7/10月）；海外利息免二代健保' },
       '00937B': { freq: '月配',   perEvent: 0.072,  annualDps: 0.864,  exDate: '2026/12/16', payDate: '2027/01/13', payoutMonths: [1,2,3,4,5,6,7,8,9,10,11,12], note: '海外利息 100%，免二代健保' },
       'TLT':    { freq: '月配',   perEvent: 0.3256, annualDps: 3.8973, exDate: '2026/12/18', payDate: '2026/12/23', payoutMonths: [1,2,3,4,5,6,7,8,9,10,11,12], note: '近12個月合計 $3.8973/股' },
       'VOO':    { freq: '季配',   perEvent: 2.0439, annualDps: 7.7011, exDate: '2026/12/21', payDate: '2026/12/23', payoutMonths: [3,6,9,12], note: '2026 四期合計 $7.7011/股' },
@@ -1994,9 +2022,14 @@
     }
 
     function getPayoutMonths(h) {
+      const sym = String(h.symbol || '').toUpperCase();
+      const isinKey = h.isin ? String(h.isin).trim().toUpperCase() : '';
+      const info = LATEST_DIVIDEND_INFO[sym] || (isinKey && LATEST_DIVIDEND_INFO[isinKey]);
+      if (info && info.accumulating) return [];
+      if (info && Array.isArray(info.payoutMonths) && info.payoutMonths.length > 0) return info.payoutMonths;
       if (Array.isArray(h.payoutMonths) && h.payoutMonths.length > 0) return h.payoutMonths;
-      if (MARKET_PRESETS[h.symbol] && Array.isArray(MARKET_PRESETS[h.symbol].payoutMonths)) {
-        return MARKET_PRESETS[h.symbol].payoutMonths;
+      if (MARKET_PRESETS[sym] && Array.isArray(MARKET_PRESETS[sym].payoutMonths)) {
+        return MARKET_PRESETS[sym].payoutMonths;
       }
       if (h.type === 'CASH' || h.type === 'BOND') return [1,2,3,4,5,6,7,8,9,10,11,12];
       if (h.type === 'US') return [3, 6, 9, 12];
@@ -2021,15 +2054,23 @@
       let nhiTotalTwd = 0;
 
       metrics.enriched.forEach(h => {
-        if (!h.divBase || h.divBase <= 0) return;
+        const sym = String(h.symbol || '').toUpperCase();
+        const isinKey = h.isin ? String(h.isin).trim().toUpperCase() : '';
+        const info = LATEST_DIVIDEND_INFO[sym] || (isinKey && LATEST_DIVIDEND_INFO[isinKey]);
+        if (info && info.accumulating) return;
         const months = getPayoutMonths(h);
-        const perEventBase = h.divBase / months.length;
-        const perEventTwd = toTwd(h.shares * h.price * ((Number(h.divYield) || 0) / 100), h.currency) / months.length;
+        if (!months || months.length === 0) return;
 
-        let eventTaxRate = 0;
-        let isTwStock = (h.type === 'TW');
+        const useVerifiedDps = info && info.annualDps > 0 && h.type !== 'CASH';
+        const effectiveAnnualBase = useVerifiedDps ? toBase(h.shares * info.annualDps, h.currency) : h.divBase;
+        if (!effectiveAnnualBase || effectiveAnnualBase <= 0) return;
+
+        const perEventBase = effectiveAnnualBase / months.length;
+        const perEventTwd = (useVerifiedDps ? toTwd(h.shares * info.annualDps, h.currency) : toTwd(h.shares * h.price * ((Number(h.divYield) || 0) / 100), h.currency)) / months.length;
+
+        let isTwStock = (h.type === 'TW' && !/^[0-9]{5,6}B$/i.test(sym));
         let isUsWithheld = (h.currency === 'USD' && h.type !== 'CASH');
-        let isTwBondEtf = (h.type === 'BOND' && h.currency === 'TWD');
+        let isTwBondEtf = ((h.type === 'BOND' || /^[0-9]{5,6}B$/i.test(sym)) && h.currency === 'TWD');
 
         if (isTwStock) twStockGross += h.divBase;
         else if (isUsWithheld) usStockGross += h.divBase;
@@ -3448,6 +3489,112 @@
       }).join('');
     }
 
+    let currentSignalFilter = 'ALL';
+    function computeHoldingSignal(h) {
+      const sym = String(h.symbol || '').toUpperCase();
+      const isinKey = h.isin ? String(h.isin).trim().toUpperCase() : '';
+      const price = Number(h.price) || 0;
+      const avgCost = Number(h.avgCost) || price;
+      const roiPct = avgCost > 0 ? ((price - avgCost) / avgCost) * 100 : 0;
+
+      let ma60 = null;
+      const livePts = (liveHistoryCache[sym] && liveHistoryCache[sym].length > 0)
+        ? liveHistoryCache[sym]
+        : (isinKey && liveHistoryCache[isinKey] && liveHistoryCache[isinKey].length > 0 ? liveHistoryCache[isinKey] : null);
+      const pts = livePts || HISTORICAL_PRICE_TABLE[sym] || (isinKey && HISTORICAL_PRICE_TABLE[isinKey]);
+      if (pts && pts.length > 0) {
+        const nowMs = new Date('2026-12-28').getTime();
+        const cutoffMs = nowMs - 95 * 86400000;
+        const recent = pts
+          .map(p => ({ t: new Date(p[0] || p.date).getTime(), v: Number(p[1] ?? p.close) }))
+          .filter(p => Number.isFinite(p.t) && Number.isFinite(p.v) && p.v > 0 && p.t >= cutoffMs);
+        if (recent.length >= 2) {
+          ma60 = recent.reduce((s, p) => s + p.v, 0) / recent.length;
+        }
+      }
+      const vsMa60Pct = (ma60 && ma60 > 0) ? ((price - ma60) / ma60) * 100 : null;
+
+      let pos52 = null;
+      if (h.high52 && h.low52 && h.high52 > h.low52) {
+        pos52 = Math.max(0, Math.min(100, ((price - h.low52) / (h.high52 - h.low52)) * 100));
+      }
+
+      let action = 'HOLD';
+      let label = '續抱 / 觀望';
+      let badgeCls = 'bg-slate-700/60 text-slate-200 border-slate-600/60';
+      const reasons = [];
+
+      if (vsMa60Pct !== null) reasons.push(`季線乖離 ${vsMa60Pct >= 0 ? '+' : ''}${vsMa60Pct.toFixed(1)}%`);
+      if (pos52 !== null) reasons.push(`52週位階 ${pos52.toFixed(0)}%`);
+      reasons.push(`持倉報酬 ${roiPct >= 0 ? '+' : ''}${roiPct.toFixed(1)}%`);
+
+      if ((vsMa60Pct !== null && vsMa60Pct <= -5) || (pos52 !== null && pos52 <= 30)) {
+        action = 'BUY';
+        label = '分批買進';
+        badgeCls = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+        reasons.push(vsMa60Pct !== null && vsMa60Pct <= -5 ? '跌破季線乖離較大，具逢低分批承接空間' : '處於近一年相對低位區');
+      } else if ((vsMa60Pct !== null && vsMa60Pct >= 12 && (pos52 === null || pos52 >= 70)) || roiPct >= 35) {
+        action = 'SELL';
+        label = '逢高減碼';
+        badgeCls = 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+        reasons.push(roiPct >= 35 ? '未實現報酬達標，建議分批停利控管權重' : '短中期正乖離偏高，留意追高回檔風險');
+      } else if (h.type === 'BOND' && Number(h.divYield) >= 4.0 && roiPct <= 0) {
+        action = 'BUY';
+        label = '領息布局';
+        badgeCls = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+        reasons.push(`債券殖利率 ${Number(h.divYield).toFixed(2)}% 具防禦與現金流吸引力`);
+      } else {
+        reasons.push('趨勢與位階位於中性區間，依原紀律續抱即可');
+      }
+
+      return { action, label, badgeCls, reasons, roiPct, vsMa60Pct, pos52 };
+    }
+
+    function renderStockSignals(metrics) {
+      const wrap = document.getElementById('stockSignalList');
+      if (!wrap) return;
+      document.querySelectorAll('.sigfilter-btn').forEach(btn => {
+        const active = btn.dataset.sigfilter === currentSignalFilter;
+        btn.className = `sigfilter-btn px-2 py-1 rounded-lg font-semibold transition ${
+          active ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/50' : 'text-slate-400 hover:text-slate-200 border border-transparent'
+        }`;
+        btn.onclick = () => {
+          currentSignalFilter = btn.dataset.sigfilter;
+          renderStockSignals(calcPortfolioMetrics());
+        };
+      });
+
+      const nonCash = metrics.enriched
+        .filter(h => h.type !== 'CASH')
+        .map(h => ({ h, sig: computeHoldingSignal(h) }))
+        .filter(item => currentSignalFilter === 'ALL' || item.sig.action === currentSignalFilter);
+
+      if (nonCash.length === 0) {
+        wrap.innerHTML = `<div class="p-4 text-center text-xs text-slate-400 border border-dashed border-slate-800 rounded-xl">目前篩選條件下無符合標的。</div>`;
+        return;
+      }
+
+      wrap.innerHTML = nonCash.map(({ h, sig }) => `
+        <div class="bg-slate-900/75 border border-slate-800/90 rounded-xl p-3 space-y-1.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-xs font-extrabold text-white">${sanitizeText(h.symbol)}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded border font-bold ${ownerBadgeClass(h.owner || 'mo')}">${h.owner || 'mo'}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded border font-semibold ${typeBadgeClass(h.type)}">${typeLabel(h.type)}</span>
+              </div>
+              <p class="text-[11px] text-slate-300 mt-0.5 truncate">${sanitizeText(h.name)}</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span class="inline-block text-[10px] px-2 py-0.5 rounded-lg border font-bold ${sig.badgeCls}">${sig.label}</span>
+              <p class="text-[10px] text-slate-400 mt-0.5 tabular-nums">${fmtPrice(h.price, h.currency)}</p>
+            </div>
+          </div>
+          <p class="text-[10px] text-slate-300 leading-relaxed pt-1 border-t border-slate-800/70">${sig.reasons.join(' · ')}</p>
+        </div>
+      `).join('');
+    }
+
     function renderAll() {
       const metrics = calcPortfolioMetrics();
       renderHeaderAndTicker();
@@ -3456,6 +3603,7 @@
       renderHoldings(metrics);
       renderForecast(metrics);
       renderAdvice(metrics);
+      renderStockSignals(metrics);
       if (window.lucide && typeof window.lucide.createIcons === 'function') {
         window.lucide.createIcons();
       }
