@@ -539,9 +539,21 @@
             </div>
           </div>
 
+          <!-- Historical Range Buttons (今日以前: 週/月/年/2年) -->
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
+            <span class="text-slate-400 font-medium">歷史回溯（今日以前）：</span>
+            <div id="forecastHistPills" class="flex items-center gap-1 bg-slate-900/90 border border-slate-800 rounded-xl p-0.5">
+              <button data-fhist="NONE" type="button" class="fhist-btn px-2 py-1 rounded-lg font-semibold transition">無</button>
+              <button data-fhist="1W" type="button" class="fhist-btn px-2 py-1 rounded-lg font-semibold transition">週</button>
+              <button data-fhist="1M" type="button" class="fhist-btn px-2 py-1 rounded-lg font-semibold transition">月</button>
+              <button data-fhist="1Y" type="button" class="fhist-btn px-2 py-1 rounded-lg font-semibold transition">年</button>
+              <button data-fhist="2Y" type="button" class="fhist-btn px-2 py-1 rounded-lg font-semibold transition">2年</button>
+            </div>
+          </div>
+
           <!-- Quick Time Range Buttons (半年/1年/2年/自訂) -->
           <div class="flex flex-wrap items-center justify-between gap-2 text-[11px]">
-            <span class="text-slate-400 font-medium">預測時間區間：</span>
+            <span class="text-slate-400 font-medium">未來預測區間：</span>
             <div id="forecastRangePills" class="flex items-center gap-1 bg-slate-900/90 border border-slate-800 rounded-xl p-0.5">
               <button data-frange="0.5Y" type="button" class="frange-btn px-2.5 py-1 rounded-lg font-semibold transition">半年</button>
               <button data-frange="1Y" type="button" class="frange-btn px-2.5 py-1 rounded-lg font-semibold transition">1年</button>
@@ -1237,7 +1249,7 @@
       '2317': { symbol: '2317', name: '鴻海', type: 'TW', currency: 'TWD', price: 225.50, prevClose: 228.00, high52: 314.00, low52: 187.50, pe: 13.61, divYield: 3.22, sector: '電子代工', volume: 52000000, payoutMonths: [7] },
       'VOO': { symbol: 'VOO', name: 'Vanguard S&P 500', type: 'US', currency: 'USD', price: 669.94, prevClose: 672.50, high52: 718.47, low52: 578.46, pe: 25.37, divYield: 1.06, sector: '指數ETF', volume: 2132, payoutMonths: [3, 6, 9, 12] },
       'AAPL': { symbol: 'AAPL', name: '蘋果', type: 'US', currency: 'USD', price: 341.54, prevClose: 342.01, high52: 360.83, low52: 243.42, pe: 38.04, divYield: 0.32, sector: '科技', volume: 35908, payoutMonths: [2, 5, 8, 11] },
-      'NVDA': { symbol: 'NVDA', name: '輝達', type: 'US', currency: 'USD', price: 134.93, prevClose: 141.44, high52: null, low52: null, pe: null, divYield: 0, sector: '半導體' },
+      'NVDA': { symbol: 'NVDA', name: '輝達', type: 'US', currency: 'USD', price: 134.93, prevClose: 141.44, high52: 243.37, low52: 118.25, pe: null, divYield: 0.74, sector: '半導體', payoutMonths: [3, 6, 9, 12] },
       'MSFT': { symbol: 'MSFT', name: '微軟', type: 'US', currency: 'USD', price: 458.91, prevClose: 458.76, high52: 559.15, low52: 349.20, pe: 23.96, divYield: 0.85, sector: '科技', volume: 35935, payoutMonths: [3, 6, 9, 12] },
       '00679B': { symbol: '00679B', name: '元大美債20年', type: 'BOND', currency: 'TWD', price: 26.50, prevClose: 26.56, high52: null, low52: null, pe: null, divYield: 4.20, sector: '公債ETF', volume: 10322000, payoutMonths: [3, 6, 9, 12] },
       '00937B': { symbol: '00937B', name: '群益ESG投等債20+', type: 'BOND', currency: 'TWD', price: 14.29, prevClose: 14.28, high52: null, low52: null, pe: null, divYield: 5.89, sector: '投等債ETF', volume: 19321000, payoutMonths: [1,2,3,4,5,6,7,8,9,10,11,12] },
@@ -1251,13 +1263,75 @@
       { id: 'h-00878', owner: 'mi', symbol: '00878', name: '國泰永續高股息', type: 'TW', currency: 'TWD', shares: 8000, avgCost: 24.80, price: 27.41, prevClose: 27.97, high52: 38.31, low52: 21.28, divYield: 11.16, sector: '高股息ETF' },
       { id: 'h-voo', owner: 'mo', symbol: 'VOO', name: 'Vanguard S&P 500', type: 'US', currency: 'USD', shares: 12, avgCost: 590.00, price: 669.94, prevClose: 672.50, high52: 718.47, low52: 578.46, divYield: 1.06, sector: '指數ETF' },
       { id: 'h-aapl', owner: 'mi', symbol: 'AAPL', name: '蘋果', type: 'US', currency: 'USD', shares: 25, avgCost: 285.00, price: 341.54, prevClose: 342.01, high52: 360.83, low52: 243.42, divYield: 0.32, sector: '科技' },
-      { id: 'h-nvda', owner: 'mo', symbol: 'NVDA', name: '輝達', type: 'US', currency: 'USD', shares: 40, avgCost: 122.00, price: 134.93, prevClose: 141.44, high52: null, low52: null, divYield: 0, sector: '半導體' },
+      { id: 'h-nvda', owner: 'mo', symbol: 'NVDA', name: '輝達', type: 'US', currency: 'USD', shares: 40, avgCost: 122.00, price: 134.93, prevClose: 141.44, high52: 243.37, low52: 118.25, divYield: 0.74, sector: '半導體' },
       { id: 'h-cash-twd', owner: 'mo', symbol: 'CASH-TWD', name: '台幣活存 / 定存', type: 'CASH', currency: 'TWD', shares: 250000, avgCost: 1, price: 1, prevClose: 1, high52: null, low52: null, divYield: 1.50, sector: '現金' },
       { id: 'h-00679b', owner: 'mi', symbol: '00679B', name: '元大美債20年', type: 'BOND', currency: 'TWD', shares: 6000, avgCost: 27.20, price: 26.50, prevClose: 26.56, high52: null, low52: null, divYield: 4.20, sector: '公債ETF' },
       { id: 'h-tlt', owner: 'mo', symbol: 'TLT', name: 'iShares 20+年美債', type: 'BOND', currency: 'USD', shares: 20, avgCost: 82.50, price: 79.88, prevClose: 79.98, high52: 90.86, low52: 76.43, divYield: 4.87, sector: '美國長債' },
       { id: 'h-fund-tw', owner: 'mi', symbol: 'FUND-TW', name: '全球科技基金(範例)', type: 'FUND', currency: 'TWD', shares: 5000, avgCost: 28.50, price: 31.20, prevClose: 31.05, high52: null, low52: null, divYield: 0, sector: '股票型基金', isin: 'LU0119620416' },
       { id: 'h-cash-usd', owner: 'mi', symbol: 'CASH-USD', name: '美元活存 / 備用金', type: 'CASH', currency: 'USD', shares: 3500, avgCost: 1, price: 1, prevClose: 1, high52: null, low52: null, divYield: 3.80, sector: '現金' }
     ];
+
+    // 2026 最近一次公告發放條件（涵蓋台股、美股、債券ETF、境外累積型基金）
+    const LATEST_DIVIDEND_INFO = {
+      '2330':   { freq: '季配',   perEvent: 7.00,   annualDps: 26.00,  exDate: '2026/12/10', payDate: '2027/01/07', payoutMonths: [1,4,7,10], note: '下季(Q3)已核准調升至 9.00 元（2027/03/11 除息）' },
+      '0050':   { freq: '半年配', perEvent: 0.60,   annualDps: 1.60,   exDate: '2026/07/21', payDate: '2026/08/10', payoutMonths: [2,8],      note: '2026 兩期合計 1.60 元 (1.00+0.60)' },
+      '00878':  { freq: '季配',   perEvent: 1.25,   annualDps: 3.34,   exDate: '2026/11/17', payDate: '2026/12/11', payoutMonths: [3,6,9,12], note: '2026 四期合計 3.34 元 (0.42+0.66+1.01+1.25)' },
+      '2317':   { freq: '年配',   perEvent: 7.1718, annualDps: 7.1718, exDate: '2026/07/02', payDate: '2026/07/31', payoutMonths: [7],        note: '2026 現金股利創新高 7.1718 元' },
+      '00679B': { freq: '季配',   perEvent: 0.28,   annualDps: 1.12,   exDate: '2026/11/20', payDate: '2026/12/11', payoutMonths: [3,6,9,12], note: '海外利息 100%，免二代健保與綜所稅' },
+      '00937B': { freq: '月配',   perEvent: 0.072,  annualDps: 0.864,  exDate: '2026/12/16', payDate: '2027/01/13', payoutMonths: [1,2,3,4,5,6,7,8,9,10,11,12], note: '海外利息 100%，免二代健保' },
+      'TLT':    { freq: '月配',   perEvent: 0.3256, annualDps: 3.8973, exDate: '2026/12/18', payDate: '2026/12/23', payoutMonths: [1,2,3,4,5,6,7,8,9,10,11,12], note: '近12個月合計 $3.8973/股' },
+      'VOO':    { freq: '季配',   perEvent: 2.0439, annualDps: 7.7011, exDate: '2026/12/21', payDate: '2026/12/23', payoutMonths: [3,6,9,12], note: '2026 四期合計 $7.7011/股' },
+      'AAPL':   { freq: '季配',   perEvent: 0.27,   annualDps: 1.07,   exDate: '2026/11/12', payDate: '2026/11/16', payoutMonths: [2,5,8,11], note: '單季 $0.27（年化 $1.08 / 2026 實領 $1.07）' },
+      'NVDA':   { freq: '季配',   perEvent: 0.25,   annualDps: 1.00,   exDate: '2026/12/02', payDate: '2026/12/23', payoutMonths: [3,6,9,12], note: 'Forward 年化 $1.00（近12個月實領 $0.76）' },
+      'MSFT':   { freq: '季配',   perEvent: 0.98,   annualDps: 3.92,   exDate: '2026/11/19', payDate: '2026/12/10', payoutMonths: [3,6,9,12], note: '下季已公告 $0.98（2027/02/18 除息）' },
+      'LU0119620416': { freq: '累積型', perEvent: 0, annualDps: 0, exDate: '—', payDate: '—', payoutMonths: [], accumulating: true, note: '累積型(A)境外基金：不配息，收益自動滾入淨值' },
+      'LU0075056555': { freq: '累積型', perEvent: 0, annualDps: 0, exDate: '—', payDate: '—', payoutMonths: [], accumulating: true, note: '累積型(A2)境外基金：不配息，收益自動滾入淨值' }
+    };
+
+    // 內建 2 年真實歷史收盤基準點（作為未連線 Proxy 前的「今日持股 × 當時價」回溯計算；0050 已依 2025 拆股比例還原）
+    const HISTORICAL_PRICE_TABLE = {
+      '2330': [
+        ['2024-12-30', 1090], ['2025-03-31', 889], ['2025-06-30', 1065], ['2025-09-30', 1255],
+        ['2025-12-29', 1510], ['2026-03-31', 1744], ['2026-06-30', 2370], ['2026-09-29', 2475],
+        ['2026-11-30', 2180], ['2026-12-14', 2050], ['2026-12-21', 2195], ['2026-12-24', 2120], ['2026-12-28', 2120]
+      ],
+      '0050': [
+        ['2024-12-30', 49.73], ['2025-03-31', 46.80], ['2025-06-30', 51.45], ['2025-09-30', 58.20],
+        ['2025-12-29', 64.40], ['2026-03-31', 76.50], ['2026-06-30', 104.45], ['2026-09-29', 112.40],
+        ['2026-11-30', 92.40], ['2026-12-14', 86.15], ['2026-12-21', 93.15], ['2026-12-24', 89.25], ['2026-12-28', 88.85]
+      ],
+      '00878': [
+        ['2024-12-30', 22.40], ['2025-03-31', 21.80], ['2025-06-30', 21.26], ['2025-09-30', 21.16],
+        ['2025-12-29', 21.57], ['2026-03-31', 24.00], ['2026-06-30', 32.90], ['2026-09-29', 34.88],
+        ['2026-11-30', 29.26], ['2026-12-14', 27.47], ['2026-12-21', 28.27], ['2026-12-24', 27.71], ['2026-12-28', 27.62]
+      ],
+      '00679B': [
+        ['2024-12-30', 28.44], ['2025-03-31', 29.69], ['2025-06-30', 25.05], ['2025-09-30', 26.80],
+        ['2025-12-29', 27.28], ['2026-03-31', 27.51], ['2026-06-30', 27.44], ['2026-09-29', 25.28],
+        ['2026-11-30', 26.53], ['2026-12-14', 26.79], ['2026-12-21', 26.39], ['2026-12-24', 26.29], ['2026-12-28', 26.25]
+      ],
+      'VOO': [
+        ['2024-12-30', 526.08], ['2025-03-31', 503.51], ['2025-06-30', 558.25], ['2025-09-30', 603.56],
+        ['2025-12-29', 619.85], ['2026-03-31', 592.48], ['2026-06-30', 682.96], ['2026-09-29', 698.72],
+        ['2026-11-30', 672.84], ['2026-12-14', 641.02], ['2026-12-21', 672.50], ['2026-12-24', 680.68], ['2026-12-28', 680.68]
+      ],
+      'AAPL': [
+        ['2024-12-30', 250.42], ['2025-03-31', 222.13], ['2025-06-30', 205.17], ['2025-09-30', 248.50],
+        ['2025-12-29', 282.50], ['2026-03-31', 253.15], ['2026-06-30', 288.89], ['2026-09-29', 329.15],
+        ['2026-11-30', 354.00], ['2026-12-14', 332.67], ['2026-12-21', 342.01], ['2026-12-24', 345.67], ['2026-12-28', 345.67]
+      ],
+      'NVDA': [
+        ['2024-12-30', 133.73], ['2025-03-31', 107.93], ['2025-06-30', 157.35], ['2025-09-30', 185.84],
+        ['2025-12-29', 185.77], ['2026-03-31', 173.72], ['2026-06-30', 199.55], ['2026-09-29', 226.85],
+        ['2026-11-30', 152.31], ['2026-12-14', 123.62], ['2026-12-21', 141.44], ['2026-12-24', 141.83], ['2026-12-28', 141.83]
+      ],
+      'TLT': [
+        ['2024-12-30', 87.33], ['2025-03-31', 90.20], ['2025-06-30', 86.10], ['2025-09-30', 88.50],
+        ['2025-12-29', 85.40], ['2026-03-31', 84.10], ['2026-06-30', 85.20], ['2026-09-29', 78.23],
+        ['2026-11-30', 81.51], ['2026-12-14', 82.34], ['2026-12-21', 79.98], ['2026-12-24', 79.67], ['2026-12-28', 79.67]
+      ]
+    };
+    const liveHistoryCache = {};
 
     const STORAGE_KEY = 'wealthpulse_state_v5';
 
@@ -1661,6 +1735,7 @@
         const qEl = document.getElementById('quotesTabTimestamp');
         if (qEl) qEl.textContent = `即時 API ${fullApiStamp}`;
         saveState();
+        if (Object.keys(liveHistoryCache).length === 0) fetchHistoricalPrices();
         renderAll();
         updateApiStatusUI();
         if (showFeedback) {
@@ -2128,23 +2203,56 @@
       });
 
       const items = metrics.enriched
-        .filter(h => (Number(h.divYield) || 0) > 0 && h.divBase > 0)
         .filter(h => state.passiveSourceOwner === 'ALL' || (h.owner || 'mo') === state.passiveSourceOwner)
         .filter(h => state.passiveSourceFilter === 'ALL' || h.type === state.passiveSourceFilter)
-        .sort((a, b) => b.divBase - a.divBase);
+        .sort((a, b) => (b.divBase || 0) - (a.divBase || 0));
 
       if (items.length === 0) {
-        wrap.innerHTML = `<div class="p-5 text-center text-xs text-slate-400 border border-dashed border-slate-800 rounded-xl">目前篩選下無具配息／利息之持倉標的。</div>`;
+        wrap.innerHTML = `<div class="p-5 text-center text-xs text-slate-400 border border-dashed border-slate-800 rounded-xl">目前篩選下無持倉標的。</div>`;
         return;
       }
 
       wrap.innerHTML = items.map(h => {
-        const months = getPayoutMonths(h);
-        const freq = freqLabelFromMonths(months);
+        const isinKey = h.isin ? String(h.isin).trim().toUpperCase() : '';
+        const latestInfo = LATEST_DIVIDEND_INFO[h.symbol] || (isinKey && LATEST_DIVIDEND_INFO[isinKey]) || null;
+        const isAccumulating = (latestInfo && latestInfo.accumulating) || (h.type === 'FUND' && (Number(h.divYield) || 0) <= 0);
+        const unitName = h.type === 'CASH' ? h.currency : (h.type === 'FUND' ? '單位' : '股');
+
+        if (isAccumulating) {
+          const noteText = (latestInfo && latestInfo.note) || '未設定現金配息率（若為配息型基金，請於資產頁編輯年化殖利率）';
+          return `
+            <div class="bg-slate-900/60 border border-slate-800/90 rounded-xl p-3 space-y-1.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-extrabold text-white">${sanitizeText(h.symbol)}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded border font-bold ${ownerBadgeClass(h.owner || 'mo')}">${h.owner || 'mo'}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded border font-semibold ${typeBadgeClass(h.type)}">${typeLabel(h.type)}</span>
+                    <span class="text-[10px] px-1.5 py-0.5 rounded bg-fuchsia-500/15 text-fuchsia-300 border border-fuchsia-500/30 font-semibold">${latestInfo ? latestInfo.freq : '累積/不配息'}</span>
+                    ${isinKey ? `<span class="text-[10px] font-mono text-slate-400">${sanitizeText(isinKey)}</span>` : ''}
+                  </div>
+                  <p class="text-[11px] text-slate-300 mt-0.5 truncate">${sanitizeText(h.name)}</p>
+                </div>
+                <div class="text-right shrink-0 tabular-nums">
+                  <p class="text-sm font-bold text-slate-400">${fmtMoney(0)}<span class="text-[10px] font-normal">/年</span></p>
+                  <p class="text-[10px] text-fuchsia-300">息滾入淨值</p>
+                </div>
+              </div>
+              <div class="pt-1.5 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-2 text-[10px] text-slate-400">
+                <span>持有 <strong class="text-slate-200">${Number(h.shares).toLocaleString('en-US')}</strong> ${unitName}</span>
+                <span>${sanitizeText(noteText)}</span>
+              </div>
+            </div>
+          `;
+        }
+
+        const months = (latestInfo && Array.isArray(latestInfo.payoutMonths) && latestInfo.payoutMonths.length > 0) ? latestInfo.payoutMonths : getPayoutMonths(h);
+        const freq = latestInfo ? latestInfo.freq : freqLabelFromMonths(months);
         const monthText = months.length >= 12 ? '每月 (1–12月)' : `${months.join(' / ')} 月`;
-        const grossAnnual = h.divBase;
+        const useLatestDps = latestInfo && latestInfo.annualDps > 0 && h.type !== 'CASH';
+        const grossAnnual = useLatestDps ? toBase(h.shares * latestInfo.annualDps, h.currency) : h.divBase;
         const perEventGross = grossAnnual / months.length;
-        const perEventTwd = toTwd(h.shares * h.price * ((Number(h.divYield) || 0) / 100), h.currency) / months.length;
+        const perEventTwd = (useLatestDps ? toTwd(h.shares * latestInfo.annualDps, h.currency) : toTwd(h.shares * h.price * ((Number(h.divYield) || 0) / 100), h.currency)) / months.length;
 
         let taxNote = '免預扣';
         let estAnnualTax = 0;
@@ -2168,12 +2276,12 @@
         const netAnnual = grossAnnual - estAnnualTax;
         const showAnnual = isGross ? grossAnnual : netAnnual;
         const showPerEvent = showAnnual / months.length;
-        const unitName = h.type === 'CASH' ? h.currency : (h.type === 'FUND' ? '單位' : '股');
-        const dpsAnnualNative = h.price * ((Number(h.divYield) || 0) / 100);
-        const dpsPerEventNative = dpsAnnualNative / months.length;
+        const dpsAnnualNative = useLatestDps ? latestInfo.annualDps : h.price * ((Number(h.divYield) || 0) / 100);
+        const dpsPerEventNative = (latestInfo && latestInfo.perEvent > 0) ? latestInfo.perEvent : (dpsAnnualNative / months.length);
+        const effYield = h.type === 'CASH' ? Number(h.divYield) : (h.price > 0 ? (dpsAnnualNative / h.price) * 100 : Number(h.divYield));
         const dpsLabel = h.type === 'CASH'
-          ? `年利率 ${Number(h.divYield).toFixed(2)}%`
-          : `每${unitName}年配 <strong class="text-emerald-300">${fmtPrice(dpsAnnualNative, h.currency)}</strong> (單次 ${fmtPrice(dpsPerEventNative, h.currency)})`;
+          ? `年利率 ${effYield.toFixed(2)}%`
+          : `每${unitName}年配 <strong class="text-emerald-300">${fmtPrice(dpsAnnualNative, h.currency)}</strong> (最近單次 ${fmtPrice(dpsPerEventNative, h.currency)})`;
 
         return `
           <div class="bg-slate-900/75 border border-slate-800/90 rounded-xl p-3 space-y-1.5">
@@ -2193,9 +2301,13 @@
               </div>
             </div>
             <div class="pt-1.5 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 text-[10px] text-slate-400 tabular-nums">
-              <span>持有 <strong class="text-slate-200">${Number(h.shares).toLocaleString('en-US')}</strong> ${unitName} · 殖利率 <strong class="text-sky-300">${Number(h.divYield).toFixed(2)}%</strong> · ${dpsLabel}</span>
+              <span>持有 <strong class="text-slate-200">${Number(h.shares).toLocaleString('en-US')}</strong> ${unitName} · 殖利率 <strong class="text-sky-300">${effYield.toFixed(2)}%</strong> · ${dpsLabel}</span>
               <span>發放：<strong class="text-slate-200">${monthText}</strong> · ${taxNote}</span>
             </div>
+            ${latestInfo ? `<div class="text-[10px] text-sky-300/90 bg-sky-500/10 border border-sky-500/20 rounded-lg px-2 py-1 flex flex-wrap items-center justify-between gap-1">
+              <span>最近發放條件：除息 <strong class="text-white">${latestInfo.exDate}</strong> · 發放 <strong class="text-white">${latestInfo.payDate}</strong></span>
+              <span class="text-slate-300">${sanitizeText(latestInfo.note || '')}</span>
+            </div>` : ''}
           </div>
         `;
       }).join('');
@@ -2350,6 +2462,102 @@
       }
     }
 
+    function interpolateSeriesPrice(pts, targetMs) {
+      if (!pts || pts.length === 0) return null;
+      const parsed = pts.map(p => ({ t: new Date(p[0] || p.date).getTime(), v: Number(p[1] ?? p.close) })).filter(p => Number.isFinite(p.t) && Number.isFinite(p.v) && p.v > 0).sort((a, b) => a.t - b.t);
+      if (parsed.length === 0) return null;
+      if (targetMs <= parsed[0].t) return parsed[0].v;
+      if (targetMs >= parsed[parsed.length - 1].t) return parsed[parsed.length - 1].v;
+      for (let i = 0; i < parsed.length - 1; i++) {
+        const a = parsed[i], b = parsed[i + 1];
+        if (targetMs >= a.t && targetMs <= b.t) {
+          const ratio = (b.t === a.t) ? 0 : (targetMs - a.t) / (b.t - a.t);
+          return a.v + (b.v - a.v) * ratio;
+        }
+      }
+      return parsed[parsed.length - 1].v;
+    }
+
+    function getHistoricalPriceOnDate(h, dateMs) {
+      if (h.type === 'CASH') return 1;
+      const sym = String(h.symbol || '').toUpperCase();
+      const isin = String(h.isin || '').toUpperCase();
+      const livePts = (liveHistoryCache[sym] && liveHistoryCache[sym].length > 0)
+        ? liveHistoryCache[sym]
+        : ((isin && liveHistoryCache[isin] && liveHistoryCache[isin].length > 0) ? liveHistoryCache[isin] : null);
+      if (livePts) {
+        const p = interpolateSeriesPrice(livePts, dateMs);
+        if (p !== null) return p;
+      }
+      const staticPts = HISTORICAL_PRICE_TABLE[sym] || (isin && HISTORICAL_PRICE_TABLE[isin]);
+      if (staticPts) {
+        const p = interpolateSeriesPrice(staticPts, dateMs);
+        if (p !== null) return p;
+      }
+      return Number(h.price) || 0;
+    }
+
+    function computeHistoricalPortfolioSeries(holdings, rangeKey, filterType, customStart, customEnd) {
+      const filtered = holdings.filter(h => {
+        if (!filterType || filterType === 'ALL') return true;
+        if (filterType === 'STOCK') return h.type === 'TW' || h.type === 'US';
+        return h.type === filterType;
+      });
+      const endMs = (rangeKey === 'CUSTOM' && customEnd) ? new Date(customEnd).getTime() : new Date('2026-12-28').getTime();
+      let startMs = endMs - 365 * 86400000;
+      let steps = 12;
+      if (rangeKey === '1W') { startMs = endMs - 6 * 86400000; steps = 6; }
+      else if (rangeKey === '1M') { startMs = endMs - 28 * 86400000; steps = 7; }
+      else if (rangeKey === '2Y') { startMs = endMs - 728 * 86400000; steps = 12; }
+      else if (rangeKey === 'CUSTOM' && customStart) {
+        startMs = Math.min(endMs - 86400000, new Date(customStart).getTime());
+        steps = 8;
+      }
+      const labels = [];
+      const values = [];
+      let usedLive = false;
+      filtered.forEach(h => {
+        const sym = String(h.symbol || '').toUpperCase();
+        const isin = String(h.isin || '').toUpperCase();
+        if ((liveHistoryCache[sym] && liveHistoryCache[sym].length) || (isin && liveHistoryCache[isin] && liveHistoryCache[isin].length)) usedLive = true;
+      });
+      for (let i = 0; i <= steps; i++) {
+        const t = startMs + ((endMs - startMs) * i) / steps;
+        const d = new Date(t);
+        const lbl = i === steps ? '現在' : (rangeKey === '1W' || rangeKey === '1M' ? `${d.getMonth()+1}/${d.getDate()}` : `${String(d.getFullYear()).slice(2)}/${d.getMonth()+1}`);
+        labels.push(lbl);
+        if (i === steps) {
+          const curSum = filtered.reduce((acc, h) => acc + toBase((Number(h.shares) || 0) * (Number(h.price) || 0), h.currency), 0);
+          values.push(Math.round(curSum));
+        } else {
+          const sum = filtered.reduce((acc, h) => acc + toBase((Number(h.shares) || 0) * getHistoricalPriceOnDate(h, t), h.currency), 0);
+          values.push(Math.round(sum));
+        }
+      }
+      return { labels, values, usedLive };
+    }
+
+    async function fetchHistoricalPrices() {
+      const cfg = state.apiConfig || {};
+      const urlRaw = (cfg.endpoint || '').trim();
+      if (!urlRaw || !urlRaw.startsWith('https://')) return;
+      const twSyms = state.holdings.filter(h => (h.type === 'TW' || (h.type === 'BOND' && h.currency === 'TWD'))).map(h => h.symbol);
+      const usSyms = state.holdings.filter(h => (h.type === 'US' || (h.type === 'BOND' && h.currency === 'USD'))).map(h => h.symbol);
+      const isinList = [...new Set(state.holdings.filter(h => (h.type === 'FUND' || h.type === 'BOND') && h.isin).map(h => String(h.isin).trim().toUpperCase()))];
+      const sep = urlRaw.includes('?') ? '&' : '?';
+      const targetUrl = `${urlRaw}${sep}history=1&range=2y&tw=${encodeURIComponent(twSyms.join(','))}&us=${encodeURIComponent(usSyms.join(','))}&isin=${encodeURIComponent(isinList.join(','))}`;
+      try {
+        const resp = await fetch(targetUrl, { method: 'GET', cache: 'no-store' });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (data && data.history && typeof data.history === 'object') {
+          Object.assign(liveHistoryCache, data.history);
+          renderTrendChart(calcPortfolioMetrics());
+          renderForecast(calcPortfolioMetrics());
+        }
+      } catch (_) {}
+    }
+
     function renderTrendChart(metrics) {
       const filters = [
         { k: 'ALL', l: '全部' },
@@ -2437,39 +2645,13 @@
         selHz.classList.toggle('opacity-40', !state.showForecast);
       }
 
-      // Build historical labels & factors by selected range
-      let histLabels = [];
-      let dynFactors = [];
-      let rangeLabel = '近 1 年';
-      if (state.trendRange === '1W') {
-        rangeLabel = '近 1 週';
-        histLabels = ['D-6', 'D-5', 'D-4', 'D-3', 'D-2', 'D-1', '今天'];
-        dynFactors = [0.985, 0.992, 0.989, 1.004, 0.996, 1.008, 1.0];
-      } else if (state.trendRange === '1M') {
-        rangeLabel = '近 1 個月';
-        histLabels = ['4週前', '3週前', '2週前', '1週前', '3天前', '昨天', '今天'];
-        dynFactors = [0.955, 0.968, 0.961, 0.982, 0.991, 0.997, 1.0];
-      } else if (state.trendRange === '2Y') {
-        rangeLabel = '近 2 年';
-        histLabels = ['-24月', '-20月', '-16月', '-12月', '-8月', '-4月', '現在'];
-        dynFactors = [0.68, 0.74, 0.79, 0.85, 0.91, 0.96, 1.0];
-      } else if (state.trendRange === 'CUSTOM') {
-        const sD = new Date(state.trendStartDate || '2026-01-01');
-        const eD = new Date(state.trendEndDate || '2026-12-23');
-        const days = Math.max(7, Math.round((eD - sD) / 86400000));
-        rangeLabel = `${state.trendStartDate} ~ ${state.trendEndDate}`;
-        for (let i = 0; i < 6; i++) {
-          const d = new Date(sD.getTime() + (days * i) / 6);
-          histLabels.push(`${d.getMonth() + 1}/${d.getDate()}`);
-          const prog = i / 6;
-          dynFactors.push(Number((0.82 + 0.18 * prog + Math.sin(i * 1.4) * 0.025).toFixed(3)));
-        }
-        histLabels.push(`${eD.getMonth() + 1}/${eD.getDate()}`);
-        dynFactors.push(1.0);
-      } else {
-        rangeLabel = '近 1 年';
-        histLabels = ['-12月', '-10月', '-8月', '-6月', '-4月', '-2月', '現在'];
-        dynFactors = histFactors;
+      // Build historical series using TODAY's holdings × actual historical prices on prior dates
+      const rangeNameMap = { '1W': '近 1 週', '1M': '近 1 個月', '1Y': '近 1 年', '2Y': '近 2 年', 'CUSTOM': `${state.trendStartDate} ~ ${state.trendEndDate}` };
+      const rangeLabel = rangeNameMap[state.trendRange] || '近 1 年';
+      const histRes = computeHistoricalPortfolioSeries(metrics.enriched, state.trendRange, state.trendFilter, state.trendStartDate, state.trendEndDate);
+      const histLabels = histRes.labels;
+      if (subEl) {
+        subEl.textContent = `目前檢視：${filterLabel}（現值 ${fmtMoney(cur)}）· 今日以前以「今日持股 × ${histRes.usedLive ? '即時代理歷史收盤價' : '真實歷史基準價'}」回溯。`;
       }
 
       // Build forecast labels by horizon
@@ -2480,7 +2662,7 @@
         ? [`+${Math.round(hzMonths*0.25)}月`, `+${Math.round(hzMonths*0.5)}月`, `+${Math.round(hzMonths*0.75)}月`, `+${hzMonths}月`]
         : [];
       const labels = histLabels.concat(fcLabels);
-      const histData = dynFactors.map(f => Number((cur * f).toFixed(0)));
+      const histData = histRes.values.slice();
       while (histData.length < labels.length) histData.push(null);
 
       const baseForecast = state.showForecast
@@ -2895,23 +3077,57 @@
       document.getElementById('fcPrincipalVal').textContent = fmtMoney(runningPrin);
       document.getElementById('fcGainVal').textContent = fmtMoney(runningVal - runningPrin, state.currency, true);
 
+      const fHistMode = state.forecast.histRange || '1Y';
+      document.querySelectorAll('.fhist-btn').forEach(btn => {
+        const active = btn.dataset.fhist === fHistMode;
+        btn.className = `fhist-btn px-2 py-1 rounded-lg font-semibold transition ${
+          active ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/50' : 'text-slate-400 hover:text-slate-200 border border-transparent'
+        }`;
+      });
+      document.querySelectorAll('.fhist-btn').forEach(btn => {
+        btn.onclick = () => {
+          state.forecast.histRange = btn.dataset.fhist;
+          saveState();
+          renderForecast(calcPortfolioMetrics());
+        };
+      });
+
+      let fullLabels = labels;
+      let histPlotData = [];
+      let fcValPlotData = valSeries;
+      let fcPrinPlotData = prinSeries;
+      if (fHistMode !== 'NONE') {
+        const fHist = computeHistoricalPortfolioSeries(metrics.enriched, fHistMode, 'ALL');
+        const prefixLabels = fHist.labels.slice(0, -1); // exclude duplicate '現在'
+        fullLabels = prefixLabels.concat(labels);
+        histPlotData = fHist.values.concat(new Array(labels.length - 1).fill(null));
+        fcValPlotData = new Array(prefixLabels.length).fill(null).concat(valSeries);
+        fcPrinPlotData = new Array(prefixLabels.length).fill(null).concat(prinSeries);
+      } else {
+        histPlotData = new Array(labels.length).fill(null);
+      }
+
       const fcCanvas = document.getElementById('forecastChart');
+      const scenarioColor = (SCENARIO_RATES[scenario] && SCENARIO_RATES[scenario].color) || '#818cf8';
       if (charts.forecast) {
-        charts.forecast.data.labels = labels;
-        charts.forecast.data.datasets[0].data = valSeries;
-        charts.forecast.data.datasets[0].borderColor = SCENARIO_RATES[scenario].color;
-        charts.forecast.data.datasets[1].data = prinSeries;
+        charts.forecast.data.labels = fullLabels;
+        charts.forecast.data.datasets[0].data = fcValPlotData;
+        charts.forecast.data.datasets[0].borderColor = scenarioColor;
+        charts.forecast.data.datasets[1].data = fcPrinPlotData;
+        if (charts.forecast.data.datasets[2]) {
+          charts.forecast.data.datasets[2].data = histPlotData;
+        }
         charts.forecast.update('none');
       } else {
         charts.forecast = new Chart(fcCanvas, {
           type: 'line',
           data: {
-            labels,
+            labels: fullLabels,
             datasets: [
               {
                 label: '預估總資產',
-                data: valSeries,
-                borderColor: SCENARIO_RATES[scenario].color,
+                data: fcValPlotData,
+                borderColor: scenarioColor,
                 backgroundColor: 'rgba(56,189,248,0.14)',
                 fill: true,
                 tension: 0.3,
@@ -2919,11 +3135,20 @@
               },
               {
                 label: '累計投入本金',
-                data: prinSeries,
+                data: fcPrinPlotData,
                 borderColor: '#64748b',
                 borderDash: [5, 4],
                 tension: 0.1,
                 borderWidth: 2
+              },
+              {
+                label: '歷史市值（今日持股×當時價）',
+                data: histPlotData,
+                borderColor: '#22d3ee',
+                backgroundColor: 'rgba(34,211,238,0.08)',
+                fill: true,
+                tension: 0.25,
+                borderWidth: 2.5
               }
             ]
           },
