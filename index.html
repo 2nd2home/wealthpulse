@@ -814,6 +814,11 @@
             <select id="fieldCurrency" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white focus:outline-none focus:border-sky-500">
               <option value="TWD">TWD (新台幣)</option>
               <option value="USD">USD (美元)</option>
+              <option value="ZAR">ZAR (南非幣 → 自動換算美元)</option>
+              <option value="AUD">AUD (澳幣 → 自動換算美元)</option>
+              <option value="EUR">EUR (歐元 → 自動換算美元)</option>
+              <option value="GBP">GBP (英鎊 → 自動換算美元)</option>
+              <option value="JPY">JPY (日圓 → 自動換算美元)</option>
             </select>
           </div>
         </div>
@@ -1313,8 +1318,32 @@
       'NVDA':   { freq: '季配',   perEvent: 0.25,   annualDps: 1.00,   exDate: '2026/12/02', payDate: '2026/12/23', payoutMonths: [3,6,9,12], note: 'Forward 年化 $1.00（近12個月實領 $0.76）' },
       'MSFT':   { freq: '季配',   perEvent: 0.98,   annualDps: 3.92,   exDate: '2026/11/19', payDate: '2026/12/10', payoutMonths: [3,6,9,12], note: '下季已公告 $0.98（2027/02/18 除息）' },
       'LU0119620416': { freq: '累積型', perEvent: 0, annualDps: 0, exDate: '—', payDate: '—', payoutMonths: [], accumulating: true, note: '累積型(A)境外基金：不配息，收益自動滾入淨值' },
-      'LU0075056555': { freq: '累積型', perEvent: 0, annualDps: 0, exDate: '—', payDate: '—', payoutMonths: [], accumulating: true, note: '累積型(A2)境外基金：不配息，收益自動滾入淨值' }
+      'LU0075056555': { freq: '累積型', perEvent: 0, annualDps: 0, exDate: '—', payDate: '—', payoutMonths: [], accumulating: true, note: '累積型(A2)境外基金：不配息，收益自動滾入淨值' },
+      'LU0102830865': { freq: '累積型', perEvent: 0, annualDps: 0, exDate: '—', payDate: '—', payoutMonths: [], accumulating: true, note: '聯博全球非投等債 A2 美元（累積型）：不配息，收益滾入淨值' },
+      'LU1023055319': { freq: '月配', perEvent: 0, annualDps: 0, yieldOverride: 9.99, exDate: '每月月底', payDate: '次月初', payoutMonths: [1,2,3,4,5,6,7,8,9,10,11,12], nativeCurrency: 'ZAR', note: '貝萊德環球高收益債 A8 南非幣避險（年化配息率約 9.99%，依原幣換算美元計價）' },
+      'LU0511405911': { freq: '月配', perEvent: 0, annualDps: 0, yieldOverride: 7.50, exDate: '每月月底', payDate: '次月初', payoutMonths: [1,2,3,4,5,6,7,8,9,10,11,12], nativeCurrency: 'AUD', note: '聯博全球非投等債 AT 澳幣避險（月配息，依原幣換算美元計價）' },
+      '0056':   { freq: '季配', perEvent: 1.72, annualDps: 4.936, exDate: '2026/10', payDate: '2026/11', payoutMonths: [2,5,8,11], note: '2026 四期合計 4.936 元（除息1/4/7/10月，發放2/5/8/11月）' },
+      '00940':  { freq: '月配', perEvent: 0.06, annualDps: 0.72,  exDate: '每月除息', payDate: '次月發放', payoutMonths: [1,2,3,4,5,6,7,8,9,10,11,12], note: '元大台灣價值高息（月配預估 0.06 元/月）' },
+      '2303':   { freq: '年配', perEvent: 2.608, annualDps: 2.608, exDate: '2026/07/08', payDate: '2026/07/30', payoutMonths: [7], note: '聯電 2026 現金股利 2.608 元' },
+      '2308':   { freq: '年配', perEvent: 11.60, annualDps: 11.60, exDate: '2026/06/17', payDate: '2026/07', payoutMonths: [7], note: '台達電 2026 現金股利 11.60 元' },
+      '2882':   { freq: '年配', perEvent: 3.50,  annualDps: 3.50,  exDate: '2026/06/30', payDate: '2026/07', payoutMonths: [7], note: '國泰金 2026 現金股利 3.50 元' },
+      'TSM':    { freq: '季配', perEvent: 1.08,  annualDps: 4.0784, exDate: '2026/12/10', payDate: '2027/01/07', payoutMonths: [1,4,7,10], note: '3Q26 已核准調升至 ~$1.37（2027/03/11 除息）' }
     };
+
+    const SECTOR_PE_BENCHMARK = {
+      '半導體': 24.0, '科技': 29.0, '電子代工': 16.0, '指數ETF': 22.0,
+      '高股息ETF': 15.0, '金融': 12.5, '傳產': 14.0, '電信': 21.0,
+      '公債ETF': null, '投資級債ETF': null, '美國長債': null, '股票型基金': 22.0, '債券型基金': null
+    };
+
+    function getDividendInfo(h) {
+      const sym = String(h.symbol || '').toUpperCase();
+      const isinKey = h.isin ? String(h.isin).trim().toUpperCase() : '';
+      const live = (state.liveDividends && (state.liveDividends[sym] || (isinKey && state.liveDividends[isinKey]))) || null;
+      const staticInfo = LATEST_DIVIDEND_INFO[sym] || (isinKey && LATEST_DIVIDEND_INFO[isinKey]) || null;
+      if (live && live.annualDps > 0) return { ...staticInfo, ...live };
+      return staticInfo;
+    }
 
     // 內建 2 年真實歷史收盤基準點（作為未連線 Proxy 前的「今日持股 × 當時價」回溯計算；0050 已依 2025 拆股比例還原）
     const HISTORICAL_PRICE_TABLE = {
@@ -1371,6 +1400,8 @@
       liveFxRate: BASELINE_FX,
       manualFxRate: BASELINE_FX,
       fxRate: BASELINE_FX,
+      fxRates: { TWD: BASELINE_FX, ZAR: 18.2, AUD: 1.54, EUR: 0.92, GBP: 0.79, JPY: 156.5, CHF: 0.89, CAD: 1.40, NZD: 1.72, HKD: 7.78, SGD: 1.35 },
+      liveDividends: {},
       activeTab: 'dashboard',
       ownerFilter: 'ALL', // 'ALL' | 'mo' | 'mi'
       filterType: 'ALL',
@@ -1527,15 +1558,25 @@
       toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
     }
 
+    function toUsd(amount, currency) {
+      const c = String(currency || 'USD').toUpperCase();
+      if (c === 'USD') return amount;
+      if (c === 'TWD') return amount / state.fxRate;
+      const r = (state.fxRates && typeof state.fxRates[c] === 'number' && state.fxRates[c] > 0) ? state.fxRates[c] : null;
+      return r ? (amount / r) : amount;
+    }
+
     function toBase(amount, currency) {
-      if (state.currency === currency) return amount;
-      if (state.currency === 'TWD' && currency === 'USD') return amount * state.fxRate;
-      if (state.currency === 'USD' && currency === 'TWD') return amount / state.fxRate;
-      return amount;
+      const c = String(currency || state.currency).toUpperCase();
+      if (state.currency === c) return amount;
+      const usdVal = toUsd(amount, c);
+      return state.currency === 'TWD' ? usdVal * state.fxRate : usdVal;
     }
 
     function toTwd(amount, currency) {
-      return currency === 'USD' ? amount * state.fxRate : amount;
+      const c = String(currency || 'TWD').toUpperCase();
+      if (c === 'TWD') return amount;
+      return toUsd(amount, c) * state.fxRate;
     }
 
     function fmtMoney(value, currency = state.currency, showSign = false) {
@@ -1728,6 +1769,9 @@
           state.liveFxRate = Number(data.fx.toFixed(3));
           if (state.fxMode !== 'manual') state.fxRate = state.liveFxRate;
         }
+        if (data && data.fxRates && typeof data.fxRates === 'object') {
+          state.fxRates = { ...(state.fxRates || {}), ...data.fxRates };
+        }
         let updatedCount = 0;
         if (data && data.quotes && typeof data.quotes === 'object') {
           state.holdings.forEach(h => {
@@ -1738,6 +1782,11 @@
             if (q && typeof q.price === 'number' && q.price > 0) {
               h.price = q.price;
               if (typeof q.prevClose === 'number' && q.prevClose > 0) h.prevClose = q.prevClose;
+              if (q.nativeCurrency) {
+                h.nativeCurrency = q.nativeCurrency;
+                h.nativePrice = q.nativePrice;
+                h.currency = 'USD';
+              }
               updatedCount++;
             }
           });
@@ -1764,6 +1813,7 @@
         if (qEl) qEl.textContent = `即時 API ${fullApiStamp}`;
         saveState();
         if (Object.keys(liveHistoryCache).length === 0) fetchHistoricalPrices();
+        if (!state.liveDividends || Object.keys(state.liveDividends).length === 0) fetchLiveDividends();
         renderAll();
         updateApiStatusUI();
         if (showFeedback) {
@@ -2024,7 +2074,7 @@
     function getPayoutMonths(h) {
       const sym = String(h.symbol || '').toUpperCase();
       const isinKey = h.isin ? String(h.isin).trim().toUpperCase() : '';
-      const info = LATEST_DIVIDEND_INFO[sym] || (isinKey && LATEST_DIVIDEND_INFO[isinKey]);
+      const info = getDividendInfo(h);
       if (info && info.accumulating) return [];
       if (info && Array.isArray(info.payoutMonths) && info.payoutMonths.length > 0) return info.payoutMonths;
       if (Array.isArray(h.payoutMonths) && h.payoutMonths.length > 0) return h.payoutMonths;
@@ -2056,13 +2106,16 @@
       metrics.enriched.forEach(h => {
         const sym = String(h.symbol || '').toUpperCase();
         const isinKey = h.isin ? String(h.isin).trim().toUpperCase() : '';
-        const info = LATEST_DIVIDEND_INFO[sym] || (isinKey && LATEST_DIVIDEND_INFO[isinKey]);
+        const info = getDividendInfo(h);
         if (info && info.accumulating) return;
         const months = getPayoutMonths(h);
         if (!months || months.length === 0) return;
 
         const useVerifiedDps = info && info.annualDps > 0 && h.type !== 'CASH';
-        const effectiveAnnualBase = useVerifiedDps ? toBase(h.shares * info.annualDps, h.currency) : h.divBase;
+        const effYieldOverride = (info && info.yieldOverride > 0) ? info.yieldOverride : 0;
+        const effectiveAnnualBase = useVerifiedDps
+          ? toBase(h.shares * info.annualDps, h.currency)
+          : (effYieldOverride > 0 ? toBase(h.shares * h.price * (effYieldOverride / 100), h.currency) : h.divBase);
         if (!effectiveAnnualBase || effectiveAnnualBase <= 0) return;
 
         const perEventBase = effectiveAnnualBase / months.length;
@@ -2255,8 +2308,8 @@
 
       wrap.innerHTML = items.map(h => {
         const isinKey = h.isin ? String(h.isin).trim().toUpperCase() : '';
-        const latestInfo = LATEST_DIVIDEND_INFO[h.symbol] || (isinKey && LATEST_DIVIDEND_INFO[isinKey]) || null;
-        const isAccumulating = (latestInfo && latestInfo.accumulating) || (h.type === 'FUND' && (Number(h.divYield) || 0) <= 0);
+        const latestInfo = getDividendInfo(h);
+        const isAccumulating = (latestInfo && latestInfo.accumulating) || (h.type === 'FUND' && !(latestInfo && latestInfo.yieldOverride > 0) && (Number(h.divYield) || 0) <= 0);
         const unitName = h.type === 'CASH' ? h.currency : (h.type === 'FUND' ? '單位' : '股');
 
         if (isAccumulating) {
@@ -2291,7 +2344,10 @@
         const freq = latestInfo ? latestInfo.freq : freqLabelFromMonths(months);
         const monthText = months.length >= 12 ? '每月 (1–12月)' : `${months.join(' / ')} 月`;
         const useLatestDps = latestInfo && latestInfo.annualDps > 0 && h.type !== 'CASH';
-        const grossAnnual = useLatestDps ? toBase(h.shares * latestInfo.annualDps, h.currency) : h.divBase;
+        const effYieldOv = (latestInfo && latestInfo.yieldOverride > 0) ? latestInfo.yieldOverride : 0;
+        const grossAnnual = useLatestDps
+          ? toBase(h.shares * latestInfo.annualDps, h.currency)
+          : (effYieldOv > 0 ? toBase(h.shares * h.price * (effYieldOv / 100), h.currency) : h.divBase);
         const perEventGross = grossAnnual / months.length;
         const perEventTwd = (useLatestDps ? toTwd(h.shares * latestInfo.annualDps, h.currency) : toTwd(h.shares * h.price * ((Number(h.divYield) || 0) / 100), h.currency)) / months.length;
 
@@ -2576,6 +2632,27 @@
         }
       }
       return { labels, values, usedLive };
+    }
+
+    async function fetchLiveDividends() {
+      const cfg = state.apiConfig || {};
+      const urlRaw = (cfg.endpoint || '').trim();
+      if (!urlRaw || !urlRaw.startsWith('https://')) return;
+      const twSyms = state.holdings.filter(h => (h.type === 'TW' || (h.type === 'BOND' && h.currency === 'TWD'))).map(h => h.symbol);
+      const usSyms = state.holdings.filter(h => (h.type === 'US' || (h.type === 'BOND' && h.currency === 'USD'))).map(h => h.symbol);
+      const isinList = [...new Set(state.holdings.filter(h => (h.type === 'FUND' || h.type === 'BOND') && h.isin).map(h => String(h.isin).trim().toUpperCase()))];
+      const sep = urlRaw.includes('?') ? '&' : '?';
+      const targetUrl = `${urlRaw}${sep}dividends=1&tw=${encodeURIComponent(twSyms.join(','))}&us=${encodeURIComponent(usSyms.join(','))}&isin=${encodeURIComponent(isinList.join(','))}`;
+      try {
+        const resp = await fetch(targetUrl, { method: 'GET', cache: 'no-store' });
+        if (!resp.ok) return;
+        const data = await resp.json();
+        if (data && data.dividends && typeof data.dividends === 'object') {
+          state.liveDividends = { ...(state.liveDividends || {}), ...data.dividends };
+          saveState();
+          renderAll();
+        }
+      } catch (_) {}
     }
 
     async function fetchHistoricalPrices() {
@@ -3547,7 +3624,13 @@
         reasons.push('趨勢與位階位於中性區間，依原紀律續抱即可');
       }
 
-      return { action, label, badgeCls, reasons, roiPct, vsMa60Pct, pos52 };
+      const preset = MARKET_PRESETS[sym] || null;
+      const pe = (typeof h.pe === 'number' && h.pe > 0) ? h.pe : (preset && typeof preset.pe === 'number' && preset.pe > 0 ? preset.pe : null);
+      const sectorPe = (h.sector && SECTOR_PE_BENCHMARK[h.sector]) ? SECTOR_PE_BENCHMARK[h.sector] : null;
+      const peDiffPct = (pe && sectorPe) ? ((pe - sectorPe) / sectorPe) * 100 : null;
+      const pb = (typeof h.pb === 'number' && h.pb > 0) ? h.pb : ((h.nav && h.nav > 0) ? (price / h.nav) : null);
+
+      return { action, label, badgeCls, reasons, roiPct, vsMa60Pct, pos52, pe, sectorPe, peDiffPct, pb };
     }
 
     function renderStockSignals(metrics) {
@@ -3591,6 +3674,10 @@
             </div>
           </div>
           <p class="text-[10px] text-slate-300 leading-relaxed pt-1 border-t border-slate-800/70">${sig.reasons.join(' · ')}</p>
+          <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] text-slate-400 tabular-nums pt-0.5">
+            <span>P/E：<strong class="text-slate-200">${sig.pe ? sig.pe.toFixed(1) : '—'}</strong>${sig.sectorPe ? ` <span class="text-slate-500">(產業均 ${sig.sectorPe.toFixed(1)}${sig.peDiffPct !== null ? `，${sig.peDiffPct <= 0 ? '折價' : '溢價'} ${Math.abs(sig.peDiffPct).toFixed(0)}%` : ''})</span>` : ''}</span>
+            <span>市價/淨值(P/B)：<strong class="text-slate-200">${sig.pb ? sig.pb.toFixed(2) : '—'}</strong></span>
+          </div>
         </div>
       `).join('');
     }
