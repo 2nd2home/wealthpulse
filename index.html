@@ -58,6 +58,21 @@
     input[type="range"] {
       accent-color: #38bdf8;
     }
+    /* Mobile ~1.2x proportional typography boost for comfortable phone reading */
+    @media (max-width: 640px) {
+      .text-\[9px\]  { font-size: 11px !important; line-height: 1.35 !important; }
+      .text-\[10px\] { font-size: 12px !important; line-height: 1.38 !important; }
+      .text-\[11px\] { font-size: 13.2px !important; line-height: 1.42 !important; }
+      .text-xs        { font-size: 14.4px !important; line-height: 1.45 !important; }
+      .text-sm        { font-size: 16.5px !important; line-height: 1.45 !important; }
+      .text-base      { font-size: 18.5px !important; line-height: 1.42 !important; }
+      .text-lg        { font-size: 21px !important; line-height: 1.35 !important; }
+      .text-xl        { font-size: 23.5px !important; line-height: 1.3 !important; }
+      .text-2xl       { font-size: 28px !important; line-height: 1.25 !important; }
+      .text-3xl       { font-size: 34px !important; line-height: 1.2 !important; }
+      input, select, textarea { font-size: 15px !important; }
+      details > summary::-webkit-details-marker { display: none; }
+    }
   </style>
 </head>
 <body class="min-h-screen antialiased selection:bg-sky-500/30 selection:text-sky-100">
@@ -459,6 +474,19 @@
             </label>
           </div>
 
+          <!-- Monthly Chart Owner & Category Filters -->
+          <div class="space-y-2 pt-1">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div id="passiveChartOwnerPills" class="flex items-center gap-0.5 bg-slate-900/90 border border-slate-800 rounded-lg p-0.5 text-[10px]">
+                <button data-pcowner="ALL" type="button" class="pcowner-btn px-2 py-1 rounded font-semibold transition">全部</button>
+                <button data-pcowner="mo" type="button" class="pcowner-btn px-2 py-1 rounded font-semibold transition">mo</button>
+                <button data-pcowner="mi" type="button" class="pcowner-btn px-2 py-1 rounded font-semibold transition">mi</button>
+              </div>
+              <div id="passiveChartSubtotal" class="text-[10px] text-slate-300 tabular-nums"></div>
+            </div>
+            <div id="passiveChartFilterPills" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
+          </div>
+
           <!-- Jan ~ Dec Bar Chart -->
           <div class="relative h-60">
             <canvas id="monthlyDivChart"></canvas>
@@ -466,6 +494,18 @@
 
           <!-- Tax Breakdown Pills -->
           <div id="taxBreakdownStrip" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px]"></div>
+
+          <!-- Monthly Calculation Breakdown (Jan–Dec) -->
+          <div class="pt-2 border-t border-slate-800/70 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="text-xs font-bold text-white flex items-center gap-1.5">
+                <i data-lucide="list" class="w-3.5 h-3.5 text-amber-400"></i>
+                每月配息計算明細（點擊展開）
+              </h3>
+              <span id="monthlyBreakdownFilterLabel" class="text-[10px] text-slate-400"></span>
+            </div>
+            <div id="monthlyBreakdownList" class="space-y-1.5"></div>
+          </div>
 
           <p class="text-[10px] text-slate-500 leading-relaxed">
             稅務試算規則：台股合併計稅享 8.5% 可抵減稅額（上限 NT$80,000），分離課稅固定 28%；單次台股股利達 NT$20,000 估計扣繳 2.11% 二代健保補充保費。美股股利預扣 30% 美國稅；台股掛牌債券ETF（如 00679B、00937B）屬海外所得，免扣美股 30% 與二代健保（未達基本所得額 750 萬免稅門檻）。
@@ -1427,6 +1467,8 @@
       forecastHorizon: '12M', // '3M' | '6M' | '12M' | '24M'
       passiveSourceFilter: 'ALL', // 'ALL' | 'TW' | 'US' | 'FUND' | 'BOND' | 'CASH'
       passiveSourceOwner: 'ALL', // 'ALL' | 'mo' | 'mi'
+      passiveChartOwner: 'ALL', // 'ALL' | 'mo' | 'mi'
+      passiveChartFilter: 'ALL', // 'ALL' | 'TW' | 'US' | 'FUND' | 'BOND' | 'CASH' | 'CUSTOM'
       quoteFilter: 'ALL', // 'ALL' | 'TW' | 'US' | 'FUND' | 'BOND' | 'WATCH'
       quoteSearch: '',
       watchlist: [
@@ -2492,6 +2534,126 @@
       });
     }
 
+    function computePassiveMonthlyBreakdown(ownerFilter, catFilter) {
+      const isGross = state.tax.viewMode === 'gross';
+      const twMonthly = new Array(12).fill(0);
+      const usMonthly = new Array(12).fill(0);
+      const fundMonthly = new Array(12).fill(0);
+      const bondMonthly = new Array(12).fill(0);
+      const otherMonthly = new Array(12).fill(0);
+      const grossMonthly = new Array(12).fill(0);
+      const netMonthly = new Array(12).fill(0);
+      const entriesByMonth = Array.from({ length: 12 }, () => []);
+
+      state.holdings
+        .filter(h => ownerFilter === 'ALL' || (h.owner || 'mo') === ownerFilter)
+        .filter(h => catFilter === 'ALL' || h.type === catFilter)
+        .forEach(h => {
+          const sym = String(h.symbol || '').toUpperCase();
+          const info = getDividendInfo(h);
+          if (info && info.accumulating) return;
+          const months = (info && Array.isArray(info.payoutMonths) && info.payoutMonths.length > 0) ? info.payoutMonths : getPayoutMonths(h);
+          if (!months || months.length === 0) return;
+
+          const useVerifiedDps = info && info.annualDps > 0 && h.type !== 'CASH';
+          const effYieldOv = (info && info.yieldOverride > 0) ? info.yieldOverride : 0;
+          const effYield = effYieldOv > 0 ? effYieldOv : (Number(h.divYield) || 0);
+          const effectiveAnnualBase = useVerifiedDps
+            ? toBase(h.shares * info.annualDps, h.currency)
+            : (effYield > 0 ? toBase(h.shares * h.price * (effYield / 100), h.currency) : 0);
+          if (!effectiveAnnualBase || effectiveAnnualBase <= 0) return;
+
+          const perEventBase = effectiveAnnualBase / months.length;
+          const perEventTwd = (useVerifiedDps
+            ? toTwd(h.shares * info.annualDps, h.currency)
+            : toTwd(h.shares * h.price * (effYield / 100), h.currency)) / months.length;
+
+          const isTwStock = (h.type === 'TW' && !/^[0-9]{5,6}B$/i.test(sym));
+          const isUsWithheld = (h.currency === 'USD' && h.type !== 'CASH');
+          let eventTaxBase = 0;
+          if (isUsWithheld) eventTaxBase += perEventBase * 0.30;
+          if (isTwStock) {
+            if (state.tax.includeNhi && perEventTwd >= 20000) eventTaxBase += toBase(perEventTwd * 0.0211, 'TWD');
+            if (state.tax.twMode === 'separate') {
+              eventTaxBase += perEventBase * 0.28;
+            } else {
+              const effRate = Math.max(0, state.tax.bracket - 0.085);
+              eventTaxBase += perEventBase * effRate;
+            }
+          }
+          const perEventNet = perEventBase - eventTaxBase;
+          const displayVal = isGross ? perEventBase : perEventNet;
+
+          const unitName = h.type === 'CASH' ? h.currency : (h.type === 'FUND' ? '單位' : '股');
+          const perEventDpsNative = useVerifiedDps
+            ? (info.annualDps / months.length)
+            : (h.price * (effYield / 100)) / months.length;
+          const basisLabel = h.type === 'CASH'
+            ? `存款 ${Number(h.shares).toLocaleString('en-US')} ${unitName} × 年率 ${effYield.toFixed(2)}% ÷ ${months.length}`
+            : useVerifiedDps
+              ? `${Number(h.shares).toLocaleString('en-US')} ${unitName} × ${fmtPrice(perEventDpsNative, h.currency)}`
+              : `殖利率 ${effYield.toFixed(2)}% ÷ ${months.length} 次`;
+
+          months.forEach(m => {
+            const idx = m - 1;
+            if (idx < 0 || idx > 11) return;
+            grossMonthly[idx] += perEventBase;
+            netMonthly[idx] += perEventNet;
+            if (h.type === 'TW') twMonthly[idx] += displayVal;
+            else if (h.type === 'US') usMonthly[idx] += displayVal;
+            else if (h.type === 'FUND') fundMonthly[idx] += displayVal;
+            else if (h.type === 'BOND') bondMonthly[idx] += displayVal;
+            else otherMonthly[idx] += displayVal;
+            entriesByMonth[idx].push({
+              symbol: h.symbol,
+              name: h.name,
+              owner: h.owner || 'mo',
+              type: h.type,
+              freq: info ? info.freq : freqLabelFromMonths(months),
+              basisLabel,
+              grossVal: perEventBase,
+              netVal: perEventNet,
+              displayVal
+            });
+          });
+        });
+
+      if (catFilter === 'ALL' || catFilter === 'CUSTOM') {
+        (state.passiveIncome || [])
+          .filter(p => ownerFilter === 'ALL' || (p.owner || 'mo') === ownerFilter)
+          .forEach(p => {
+            const months = getFreqMonths(p.freq, Number(p.startMonth) || 1);
+            const amtBase = toBase(Number(p.amount) || 0, p.currency || 'TWD');
+            const taxRate = Math.max(0, Math.min(0.5, (Number(p.taxRate) || 0) / 100));
+            const netVal = amtBase * (1 - taxRate);
+            const displayVal = isGross ? amtBase : netVal;
+            months.forEach(m => {
+              const idx = m - 1;
+              if (idx < 0 || idx > 11) return;
+              grossMonthly[idx] += amtBase;
+              netMonthly[idx] += netVal;
+              otherMonthly[idx] += displayVal;
+              entriesByMonth[idx].push({
+                symbol: '自訂',
+                name: p.name || '自訂收入',
+                owner: p.owner || 'mo',
+                type: 'CUSTOM',
+                freq: p.freq || '月領',
+                basisLabel: `原幣 ${(Number(p.amount) || 0).toLocaleString('en-US')} ${p.currency || 'TWD'}${taxRate > 0 ? ` · 稅率 ${(taxRate*100).toFixed(0)}%` : ''}`,
+                grossVal: amtBase,
+                netVal,
+                displayVal
+              });
+            });
+          });
+      }
+
+      entriesByMonth.forEach(arr => arr.sort((a, b) => b.displayVal - a.displayVal));
+      const totalGross = grossMonthly.reduce((a, b) => a + b, 0);
+      const totalNet = netMonthly.reduce((a, b) => a + b, 0);
+      return { twMonthly, usMonthly, fundMonthly, bondMonthly, otherMonthly, grossMonthly, netMonthly, entriesByMonth, totalGross, totalNet };
+    }
+
     function renderMonthlyDividendCalendar(metrics) {
       const calc = calcTaiwanDividendTaxes(metrics);
       const isGross = state.tax.viewMode === 'gross';
@@ -2545,22 +2707,81 @@
         </div>
       `).join('');
 
+      // Owner & category filters for the monthly bar chart and breakdown list
+      const pcOwner = state.passiveChartOwner || 'ALL';
+      const pcFilter = state.passiveChartFilter || 'ALL';
+      const pcCats = [
+        { k: 'ALL', l: '全部' },
+        { k: 'TW', l: '台股' },
+        { k: 'US', l: '美股' },
+        { k: 'FUND', l: '基金' },
+        { k: 'BOND', l: '債券' },
+        { k: 'CASH', l: '利息' },
+        { k: 'CUSTOM', l: '自訂' }
+      ];
+      document.querySelectorAll('.pcowner-btn').forEach(btn => {
+        const active = btn.dataset.pcowner === pcOwner;
+        const isMi = btn.dataset.pcowner === 'mi';
+        const isMo = btn.dataset.pcowner === 'mo';
+        btn.className = `pcowner-btn px-2 py-1 rounded font-semibold transition ${
+          active
+            ? (isMi ? 'bg-pink-500/25 text-pink-200 border border-pink-400/50'
+               : isMo ? 'bg-cyan-500/25 text-cyan-200 border border-cyan-400/50'
+               : 'bg-sky-500/25 text-sky-200 border border-sky-400/50')
+            : 'text-slate-400 hover:text-slate-200 border border-transparent'
+        }`;
+        btn.onclick = () => {
+          state.passiveChartOwner = btn.dataset.pcowner;
+          renderMonthlyDividendCalendar(calcPortfolioMetrics());
+        };
+      });
+      const pcPillWrap = document.getElementById('passiveChartFilterPills');
+      if (pcPillWrap) {
+        pcPillWrap.innerHTML = pcCats.map(f => {
+          const active = pcFilter === f.k;
+          return `<button data-pcfilter="${f.k}" type="button" class="pcfilter-btn shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-semibold border transition ${
+            active ? 'bg-amber-500/20 text-amber-200 border-amber-400/50' : 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-slate-200'
+          }">${f.l}</button>`;
+        }).join('');
+        document.querySelectorAll('.pcfilter-btn').forEach(btn => {
+          btn.onclick = () => {
+            state.passiveChartFilter = btn.dataset.pcfilter;
+            renderMonthlyDividendCalendar(calcPortfolioMetrics());
+          };
+        });
+      }
+
+      const bd = computePassiveMonthlyBreakdown(pcOwner, pcFilter);
+      const bdAnnual = isGross ? bd.totalGross : bd.totalNet;
+      const pcOwnerLbl = pcOwner === 'ALL' ? '全部人員' : pcOwner;
+      const pcCatLbl = (pcCats.find(c => c.k === pcFilter) || { l: '全部' }).l;
+      const subEl = document.getElementById('passiveChartSubtotal');
+      if (subEl) {
+        subEl.innerHTML = `${pcOwnerLbl} · ${pcCatLbl}：<strong class="text-amber-300">${fmtMoney(bdAnnual)}</strong>/年（月均 ${fmtMoney(bdAnnual / 12)}）`;
+      }
+      const bdLblEl = document.getElementById('monthlyBreakdownFilterLabel');
+      if (bdLblEl) bdLblEl.textContent = `${pcOwnerLbl} · ${pcCatLbl} · ${isGross ? '稅前' : '稅後估'}`;
+
       const canvas = document.getElementById('monthlyDivChart');
       if (!canvas) return;
-      const labels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const labels = ['1月', '2月', '3月', '4月', '5月', '6月', '7月', '8月', '9月', '10月', '11月', '12月'];
       const datasets = [
-        { label: '台股', data: calc.twMonthly.map(v => Math.round(v)), backgroundColor: '#38bdf8', borderRadius: 3 },
-        { label: '美股', data: calc.usMonthly.map(v => Math.round(v)), backgroundColor: '#818cf8', borderRadius: 3 },
-        { label: '債券/債ETF', data: calc.bondMonthly.map(v => Math.round(v)), backgroundColor: '#2dd4bf', borderRadius: 3 },
-        { label: '利息/自訂收入', data: calc.otherMonthly.map(v => Math.round(v)), backgroundColor: '#fbbf24', borderRadius: 3 }
+        { label: '台股', data: bd.twMonthly.map(v => Math.round(v)), backgroundColor: '#38bdf8', borderRadius: 3 },
+        { label: '美股', data: bd.usMonthly.map(v => Math.round(v)), backgroundColor: '#818cf8', borderRadius: 3 },
+        { label: '基金', data: bd.fundMonthly.map(v => Math.round(v)), backgroundColor: '#f472b6', borderRadius: 3 },
+        { label: '債券/債ETF', data: bd.bondMonthly.map(v => Math.round(v)), backgroundColor: '#2dd4bf', borderRadius: 3 },
+        { label: '利息/自訂', data: bd.otherMonthly.map(v => Math.round(v)), backgroundColor: '#fbbf24', borderRadius: 3 }
       ];
 
-      if (charts.monthlyDiv) {
+      if (charts.monthlyDiv && charts.monthlyDiv.data.datasets.length === datasets.length) {
+        charts.monthlyDiv.data.labels = labels;
         charts.monthlyDiv.data.datasets.forEach((ds, i) => {
           ds.data = datasets[i].data;
+          ds.label = datasets[i].label;
         });
         charts.monthlyDiv.update('none');
       } else {
+        if (charts.monthlyDiv) { charts.monthlyDiv.destroy(); charts.monthlyDiv = null; }
         charts.monthlyDiv = new Chart(canvas, {
           type: 'bar',
           data: { labels, datasets },
@@ -2570,7 +2791,7 @@
             interaction: { mode: 'index', intersect: false },
             plugins: {
               legend: {
-                labels: { color: '#cbd5e1', font: { size: 10 }, boxWidth: 10 }
+                labels: { color: '#cbd5e1', font: { size: 11 }, boxWidth: 10 }
               },
               tooltip: {
                 callbacks: {
@@ -2586,20 +2807,72 @@
               x: {
                 stacked: true,
                 grid: { display: false },
-                ticks: { color: '#94a3b8', font: { size: 10 } }
+                ticks: { color: '#94a3b8', font: { size: 11 } }
               },
               y: {
                 stacked: true,
                 grid: { color: 'rgba(148,163,184,0.08)' },
                 ticks: {
                   color: '#94a3b8',
-                  font: { size: 10 },
+                  font: { size: 11 },
                   callback: v => state.currency === 'TWD' ? `${(v / 1000).toFixed(0)}k` : `$${v}`
                 }
               }
             }
           }
         });
+      }
+
+      // Render collapsible monthly calculation breakdown (Jan–Dec)
+      const listEl = document.getElementById('monthlyBreakdownList');
+      if (listEl) {
+        const monthTotals = isGross ? bd.grossMonthly : bd.netMonthly;
+        const maxMonthVal = Math.max(1, ...monthTotals);
+        const curMonthIdx = new Date().getMonth();
+        listEl.innerHTML = monthTotals.map((mTotal, idx) => {
+          const items = bd.entriesByMonth[idx];
+          const barPct = mTotal > 0 ? Math.max(4, Math.round((mTotal / maxMonthVal) * 100)) : 0;
+          const isOpen = idx === curMonthIdx && items.length > 0;
+          const badgeCls = items.length > 0 ? 'text-amber-300' : 'text-slate-500';
+          return `
+            <details ${isOpen ? 'open' : ''} class="bg-slate-900/70 border border-slate-800/90 rounded-xl overflow-hidden">
+              <summary class="flex items-center justify-between gap-2 px-3 py-2.5 cursor-pointer select-none hover:bg-slate-800/40 transition">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-xs font-extrabold text-white w-9 shrink-0 tabular-nums">${idx + 1}月</span>
+                  <span class="text-[10px] text-slate-400 shrink-0">${items.length} 筆</span>
+                  <div class="hidden sm:block w-24 h-1.5 rounded-full bg-slate-800 overflow-hidden">
+                    <div class="h-full bg-amber-400/80 rounded-full" style="width:${barPct}%"></div>
+                  </div>
+                </div>
+                <div class="text-right tabular-nums shrink-0">
+                  <span class="text-xs font-bold ${badgeCls}">${fmtMoney(mTotal)}</span>
+                  <span class="text-[10px] text-slate-500 ml-1">▾</span>
+                </div>
+              </summary>
+              <div class="px-3 pb-2.5 pt-1 border-t border-slate-800/60 space-y-1.5">
+                ${items.length === 0
+                  ? `<p class="text-[10px] text-slate-500 py-1">本月在目前篩選條件下無配息發放。</p>`
+                  : items.map(it => `
+                    <div class="flex items-start justify-between gap-2 text-[10px] py-1 border-b border-slate-800/40 last:border-b-0">
+                      <div class="min-w-0">
+                        <div class="flex items-center gap-1 flex-wrap">
+                          <span class="font-bold text-slate-100">${sanitizeText(it.symbol)}</span>
+                          <span class="text-[9px] px-1 py-0.2 rounded border font-bold ${ownerBadgeClass(it.owner)}">${sanitizeText(it.owner)}</span>
+                          <span class="text-[9px] px-1 py-0.2 rounded bg-slate-800 text-slate-300">${it.type === 'CUSTOM' ? '自訂' : typeLabel(it.type)}</span>
+                          <span class="text-slate-400 truncate">${sanitizeText(it.name)}</span>
+                        </div>
+                        <p class="text-[9px] text-slate-500 mt-0.5 tabular-nums">${sanitizeText(it.basisLabel)}</p>
+                      </div>
+                      <div class="text-right shrink-0 tabular-nums">
+                        <p class="font-bold text-emerald-300">${fmtMoney(it.displayVal)}</p>
+                        ${isGross ? '' : (Math.abs(it.grossVal - it.netVal) > 0.5 ? `<p class="text-[9px] text-slate-500">稅前 ${fmtMoney(it.grossVal)}</p>` : '')}
+                      </div>
+                    </div>
+                  `).join('')}
+              </div>
+            </details>
+          `;
+        }).join('');
       }
     }
 
