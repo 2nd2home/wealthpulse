@@ -199,18 +199,18 @@
             </button>
           </div>
 
-          <div class="mt-4 grid grid-cols-3 gap-2 pt-3 border-t border-white/10">
-            <div>
+          <div class="mt-4 grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-3 border-t border-white/10">
+            <div class="min-w-0">
               <p class="text-[10px] text-slate-300/80">未實現損益</p>
-              <p id="heroTotalPnl" class="text-xs sm:text-sm font-bold tabular-nums mt-0.5">--</p>
+              <p id="heroTotalPnl" class="text-xs sm:text-sm font-bold tabular-nums mt-0.5 break-words leading-tight">--</p>
             </div>
-            <div>
+            <div class="min-w-0 sm:border-l sm:border-white/10 sm:pl-3">
               <p class="text-[10px] text-slate-300/80">總報酬率</p>
-              <p id="heroTotalRoi" class="text-xs sm:text-sm font-bold tabular-nums mt-0.5">--</p>
+              <p id="heroTotalRoi" class="text-xs sm:text-sm font-bold tabular-nums mt-0.5 break-words leading-tight">--</p>
             </div>
-            <div>
+            <div class="min-w-0 sm:border-l sm:border-white/10 sm:pl-3">
               <p class="text-[10px] text-slate-300/80">今日損益 (估)</p>
-              <p id="heroTodayPnl" class="text-xs sm:text-sm font-bold tabular-nums mt-0.5">--</p>
+              <p id="heroTodayPnl" class="text-xs sm:text-sm font-bold tabular-nums mt-0.5 break-words leading-tight">--</p>
             </div>
           </div>
         </div>
@@ -802,9 +802,9 @@
             </div>
             <div id="signalFilterPills" class="flex items-center gap-1 bg-slate-900/90 border border-slate-800 rounded-xl p-0.5 text-[10px]">
               <button data-sigfilter="ALL" type="button" class="sigfilter-btn px-2 py-1 rounded-lg font-semibold transition">全部</button>
-              <button data-sigfilter="BUY" type="button" class="sigfilter-btn px-2 py-1 rounded-lg font-semibold transition">買進</button>
-              <button data-sigfilter="HOLD" type="button" class="sigfilter-btn px-2 py-1 rounded-lg font-semibold transition">續抱</button>
-              <button data-sigfilter="SELL" type="button" class="sigfilter-btn px-2 py-1 rounded-lg font-semibold transition">減碼</button>
+              <button data-sigfilter="SELL" type="button" class="sigfilter-btn px-2 py-1 rounded-lg font-semibold transition">P1 減碼</button>
+              <button data-sigfilter="BUY" type="button" class="sigfilter-btn px-2 py-1 rounded-lg font-semibold transition">P2 買進</button>
+              <button data-sigfilter="HOLD" type="button" class="sigfilter-btn px-2 py-1 rounded-lg font-semibold transition">P3 續抱</button>
             </div>
           </div>
           <div id="signalTypePills" class="flex items-center gap-1 overflow-x-auto no-scrollbar text-[10px]">
@@ -1312,7 +1312,7 @@
       </div>
       <form id="watchlistForm" class="p-5 overflow-y-auto space-y-3 text-xs">
         <div>
-          <label class="block text-[11px] font-medium text-slate-400 mb-1.5">快速帶入熱門標的</label>
+          <label class="block text-[11px] font-medium text-slate-400 mb-1.5">快速帶入熱門標的（至多 5 項）</label>
           <div id="watchlistPresetChips" class="flex flex-wrap gap-1.5"></div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -1353,9 +1353,14 @@
             <input id="wFieldVolume" type="number" step="1" min="0" placeholder="可留空" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-white tabular-nums focus:outline-none focus:border-sky-400" />
           </div>
         </div>
-        <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold transition shadow-lg shadow-sky-500/20 mt-1">
-          加入報價看板
-        </button>
+        <div class="grid grid-cols-2 gap-2.5 mt-1">
+          <button id="btnCancelWatchlist" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-semibold transition">
+            取消
+          </button>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold transition shadow-lg shadow-sky-500/20">
+            加入報價看板
+          </button>
+        </div>
       </form>
     </div>
   </div>
@@ -3277,38 +3282,47 @@
         subEl.textContent = `目前檢視：${filterLabel}（現值 ${fmtMoney(cur)}）· 今日以前以「今日持股 × ${histRes.usedLive ? '即時代理歷史收盤價' : '真實歷史基準價'}」回溯。`;
       }
 
-      // Build forecast labels by horizon
-      const hzMonthsMap = { '3M': 3, '6M': 6, '12M': 12, '24M': 24 };
-      const hzMonths = hzMonthsMap[state.forecastHorizon] || 12;
-      const hzYears = hzMonths / 12;
-      const fcLabels = state.showForecast
-        ? [`+${Math.round(hzMonths*0.25)}月`, `+${Math.round(hzMonths*0.5)}月`, `+${Math.round(hzMonths*0.75)}月`, `+${hzMonths}月`]
-        : [];
+      // Align forecast timeline & interval spacing proportionally with selected historical range
+      const histSteps = Math.max(1, histLabels.length - 1);
+      const rangeDaysMap = { '1W': 7, '1M': 30, '1Y': 365, '2Y': 730 };
+      let totalHistDays = rangeDaysMap[state.trendRange] || 365;
+      if (state.trendRange === 'CUSTOM' && state.trendStartDate && state.trendEndDate) {
+        const d0 = new Date(state.trendStartDate).getTime();
+        const d1 = new Date(state.trendEndDate).getTime();
+        if (Number.isFinite(d0) && Number.isFinite(d1) && d1 > d0) totalHistDays = Math.max(7, Math.round((d1 - d0) / 86400000));
+      }
+      const stepDays = totalHistDays / histSteps;
+      const nowRef = new Date();
+      const fcSteps = state.showForecast ? histSteps : 0;
+      const fcLabels = [];
+      const fcBasePts = [Number(cur.toFixed(0))];
+      const fcOptPts = [Number(cur.toFixed(0))];
+      for (let i = 1; i <= fcSteps; i++) {
+        const daysAhead = stepDays * i;
+        const yearsAhead = daysAhead / 365;
+        const fDt = new Date(nowRef.getTime() + daysAhead * 86400000);
+        const fLabel = totalHistDays <= 45
+          ? `${fDt.getMonth()+1}/${fDt.getDate()}`
+          : `${fDt.getFullYear().toString().slice(-2)}/${String(fDt.getMonth()+1).padStart(2,'0')}`;
+        fcLabels.push(fLabel);
+        fcBasePts.push(Number((cur * Math.pow(1 + baseRate, yearsAhead)).toFixed(0)));
+        fcOptPts.push(Number((cur * Math.pow(1 + optRate, yearsAhead)).toFixed(0)));
+      }
+      const hzYears = totalHistDays / 365;
       const labels = histLabels.concat(fcLabels);
       const histData = histRes.values.slice();
       while (histData.length < labels.length) histData.push(null);
 
       const baseForecast = state.showForecast
-        ? new Array(histLabels.length - 1).fill(null).concat([
-            Number(cur.toFixed(0)),
-            Number((cur * Math.pow(1 + baseRate, hzYears * 0.25)).toFixed(0)),
-            Number((cur * Math.pow(1 + baseRate, hzYears * 0.5)).toFixed(0)),
-            Number((cur * Math.pow(1 + baseRate, hzYears * 0.75)).toFixed(0)),
-            Number((cur * Math.pow(1 + baseRate, hzYears)).toFixed(0))
-          ])
+        ? new Array(histLabels.length - 1).fill(null).concat(fcBasePts)
         : [];
       const optForecast = state.showForecast
-        ? new Array(histLabels.length - 1).fill(null).concat([
-            Number(cur.toFixed(0)),
-            Number((cur * Math.pow(1 + optRate, hzYears * 0.25)).toFixed(0)),
-            Number((cur * Math.pow(1 + optRate, hzYears * 0.5)).toFixed(0)),
-            Number((cur * Math.pow(1 + optRate, hzYears * 0.75)).toFixed(0)),
-            Number((cur * Math.pow(1 + optRate, hzYears)).toFixed(0))
-          ])
+        ? new Array(histLabels.length - 1).fill(null).concat(fcOptPts)
         : [];
 
       if (subEl) {
-        subEl.textContent = `${filterLabel}（現值 ${fmtMoney(cur)}）· 區間：${rangeLabel}${state.showForecast ? ` · 含未來 ${hzMonths} 個月預測` : ' · 已關閉預測'}`;
+        const spanDesc = totalHistDays <= 14 ? `未來 ${Math.round(totalHistDays)} 天` : (totalHistDays <= 60 ? `未來 ${Math.round(totalHistDays)} 天` : `未來 ${Math.round(totalHistDays/30)} 個月`);
+        subEl.textContent = `${filterLabel}（現值 ${fmtMoney(cur)}）· 區間：${rangeLabel}${state.showForecast ? ` · 等比例預測${spanDesc}` : ' · 已關閉預測'}`;
       }
 
       const baselineData = labels.map(() => Number(cur.toFixed(0)));
@@ -3750,11 +3764,40 @@
       let fcPrinPlotData = prinSeries;
       if (fHistMode !== 'NONE') {
         const fHist = computeHistoricalPortfolioSeries(metrics.enriched, fHistMode, 'ALL');
-        const prefixLabels = fHist.labels.slice(0, -1); // exclude duplicate '現在'
-        fullLabels = prefixLabels.concat(labels);
-        histPlotData = fHist.values.concat(new Array(labels.length - 1).fill(null));
-        fcValPlotData = new Array(prefixLabels.length).fill(null).concat(valSeries);
-        fcPrinPlotData = new Array(prefixLabels.length).fill(null).concat(prinSeries);
+        const prefixLabels = fHist.labels.slice(0, -1); // exclude duplicate '今天'
+        const histStepsF = Math.max(1, prefixLabels.length);
+        const fRangeDaysMap = { '1W': 7, '1M': 30, '1Y': 365, '2Y': 730 };
+        const fHistDays = fRangeDaysMap[fHistMode] || 365;
+        const fStepDays = fHistDays / histStepsF;
+        const fFutureSteps = histStepsF; // equal interval count & spacing past vs future
+        const fNow = new Date();
+        const fCagr = (SCENARIO_RATES[scenario] && SCENARIO_RATES[scenario].rate) || 0.08;
+        const fMonthAdd = (Number(state.forecast.monthlyContribution) || 0);
+        const fStartVal = metrics.totalValue || 0;
+        const fFcLabels = ['今天'];
+        const fFcVal = [Number(fStartVal.toFixed(0))];
+        const fFcPrin = [Number(fStartVal.toFixed(0))];
+        for (let i = 1; i <= fFutureSteps; i++) {
+          const daysAhead = fStepDays * i;
+          const yearsAhead = daysAhead / 365;
+          const monthsAhead = daysAhead / 30.4375;
+          const dAhead = new Date(fNow.getTime() + daysAhead * 86400000);
+          fFcLabels.push(
+            fHistDays <= 45
+              ? `${dAhead.getMonth()+1}/${dAhead.getDate()}`
+              : `${dAhead.getFullYear().toString().slice(-2)}/${String(dAhead.getMonth()+1).padStart(2,'0')}`
+          );
+          const contribTotal = fMonthAdd * monthsAhead;
+          const compoundedBase = fStartVal * Math.pow(1 + fCagr, yearsAhead);
+          const rMonth = Math.pow(1 + fCagr, 1 / 12) - 1;
+          const contribFv = rMonth > 0 ? fMonthAdd * ((Math.pow(1 + rMonth, monthsAhead) - 1) / rMonth) : contribTotal;
+          fFcVal.push(Number((compoundedBase + contribFv).toFixed(0)));
+          fFcPrin.push(Number((fStartVal + contribTotal).toFixed(0)));
+        }
+        fullLabels = prefixLabels.concat(fFcLabels);
+        histPlotData = fHist.values.concat(new Array(fFcLabels.length - 1).fill(null));
+        fcValPlotData = new Array(prefixLabels.length).fill(null).concat(fFcVal);
+        fcPrinPlotData = new Array(prefixLabels.length).fill(null).concat(fFcPrin);
       } else {
         histPlotData = new Array(labels.length).fill(null);
       }
@@ -3905,13 +3948,14 @@
       const watchSyms = new Set((state.watchlist || []).map(w => String(w.symbol || '').toUpperCase()));
       const cutoff52 = Date.now() - 370 * 86400000;
       const rangeItems = metrics.enriched
-        .filter(h => h.type === 'TW' || h.type === 'US')
+        .filter(h => h.type !== 'CASH')
         .filter(h => rMkt === 'ALL' || h.type === rMkt)
         .map(h => {
           const sym = String(h.symbol || '').toUpperCase();
           let lo = (h.low52 && h.low52 > 0) ? h.low52 : null;
           let hi = (h.high52 && h.high52 > 0) ? h.high52 : null;
           let estimated = false;
+          let rangeNote = '';
           if (!lo || !hi || hi <= lo) {
             const pts = (liveHistoryCache[sym] && liveHistoryCache[sym].length > 0 ? liveHistoryCache[sym] : HISTORICAL_PRICE_TABLE[sym]) || [];
             const vals = pts
@@ -3922,28 +3966,30 @@
               lo = Math.min(...vals, h.price);
               hi = Math.max(...vals, h.price);
               estimated = true;
+              rangeNote = '歷史估算';
             }
           }
+          if ((!lo || !hi || hi <= lo) && h.price > 0) {
+            const refCost = h.avgCost > 0 ? h.avgCost : (h.prevClose > 0 ? h.prevClose : h.price);
+            lo = Math.min(h.price, refCost) * 0.88;
+            hi = Math.max(h.price, refCost) * 1.12;
+            estimated = true;
+            rangeNote = '成本參考區間';
+          }
           const hasRange = lo !== null && hi !== null && hi > lo;
-          const pct = hasRange ? Math.max(0, Math.min(100, ((h.price - lo) / (hi - lo)) * 100)) : null;
-          const isFocus = watchSyms.has(sym) || (pct !== null && (pct <= 25 || pct >= 80));
-          return { h, lo, hi, pct, hasRange, estimated, isFocus };
+          const pct = hasRange ? Math.max(0, Math.min(100, ((h.price - lo) / (hi - lo)) * 100)) : 50;
+          const isFocus = watchSyms.has(sym) || (hasRange && (pct <= 25 || pct >= 80));
+          return { h, lo, hi, pct, hasRange, estimated, rangeNote, isFocus };
         })
         .filter(it => {
           const fq = (state.forecastSearch || '').trim().toLowerCase();
           return !fq || String(it.h.symbol||'').toLowerCase().includes(fq) || String(it.h.name||'').toLowerCase().includes(fq);
         })
-        .filter(it => {
-          const z = state.rangeZoneFilter || 'ALL';
-          if (z === 'HIGH') return it.hasRange && it.pct >= 80;
-          if (z === 'LOW') return it.hasRange && it.pct <= 25;
-          return true;
-        })
         .sort((a, b) => {
           const z = state.rangeZoneFilter || 'ALL';
-          if (z === 'HIGH') return (b.pct ?? -1) - (a.pct ?? -1);
-          if (z === 'LOW') return (a.pct ?? 999) - (b.pct ?? 999);
-          return (b.isFocus - a.isFocus) || ((b.pct ?? 50) - (a.pct ?? 50));
+          if (z === 'HIGH') return (b.pct - a.pct);
+          if (z === 'LOW') return (a.pct - b.pct);
+          return (b.isFocus - a.isFocus) || (b.pct - a.pct);
         });
       document.querySelectorAll('.rzone-btn').forEach(btn => {
         const active = btn.dataset.rzone === (state.rangeZoneFilter || 'ALL');
@@ -3957,30 +4003,29 @@
       });
 
       document.getElementById('rangePulseList').innerHTML = rangeItems.length === 0
-        ? `<p class="text-xs text-slate-400">目前篩選下無台/美股庫存標的。</p>`
-        : rangeItems.map(({ h, lo, hi, pct, hasRange, estimated, isFocus }) => {
-          const zoneLabel = !hasRange ? '待同步' : (pct >= 80 ? '高檔區' : (pct <= 25 ? '低檔區' : '中樞區'));
-          const zoneClass = !hasRange ? 'text-slate-400' : (pct >= 80 ? 'text-amber-300' : (pct <= 25 ? 'text-emerald-300' : 'text-sky-300'));
+        ? `<p class="text-xs text-slate-400">目前篩選下無符合的庫存標的。</p>`
+        : rangeItems.map(({ h, lo, hi, pct, hasRange, estimated, rangeNote, isFocus }) => {
+          const zoneLabel = pct >= 80 ? '高檔區' : (pct <= 25 ? '低檔區' : '中樞區');
+          const zoneClass = pct >= 80 ? 'text-amber-300' : (pct <= 25 ? 'text-emerald-300' : 'text-sky-300');
           return `
-            <div class="space-y-1 p-2 rounded-xl ${isFocus ? 'bg-indigo-500/8 border border-indigo-400/25' : ''}">
-              <div class="flex items-center justify-between text-xs tabular-nums">
+            <div class="space-y-1 p-2.5 rounded-xl cursor-pointer hover:bg-slate-800/60 transition ${isFocus ? 'bg-indigo-500/8 border border-indigo-400/25' : 'bg-slate-900/40 border border-slate-800/60'}" data-chart-sym="${sanitizeText(h.symbol)}" data-chart-name="${sanitizeText(h.name)}" data-chart-type="${sanitizeText(h.type)}" data-chart-cur="${sanitizeText(h.currency)}" data-chart-price="${h.price}" data-chart-prev="${h.prevClose || h.price}">
+              <div class="flex items-center justify-between gap-2 text-xs tabular-nums">
                 <div class="flex items-center gap-1.5 min-w-0">
                   ${isFocus ? '<span class="text-[9px] px-1 py-0.2 rounded bg-amber-500/20 text-amber-300 border border-amber-400/40 font-bold shrink-0">關注</span>' : ''}
-                  <span class="font-bold text-white">${sanitizeText(h.symbol)}</span>
-                  <span class="text-[10px] px-1 py-0.2 rounded border ${typeBadgeClass(h.type)}">${typeLabel(h.type)}</span>
+                  <span class="font-bold text-white shrink-0">${sanitizeText(h.symbol)}</span>
+                  <span class="text-[10px] px-1 py-0.2 rounded border shrink-0 ${typeBadgeClass(h.type)}">${typeLabel(h.type)}</span>
                   <span class="text-slate-400 truncate">${sanitizeText(h.name)}</span>
                 </div>
-                <span class="font-semibold shrink-0 ${zoneClass}">${zoneLabel}${hasRange ? ` · ${pct.toFixed(0)}%` : ''}</span>
+                <span class="font-semibold shrink-0 ${zoneClass}">${zoneLabel} · ${pct.toFixed(0)}%</span>
               </div>
-              ${hasRange ? `
-              <div class="relative h-2 rounded-full bg-slate-800 overflow-hidden">
-                <div class="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-emerald-500 via-sky-400 to-rose-400" style="width: ${pct}%"></div>
+              <div class="relative h-2.5 rounded-full bg-slate-800 overflow-hidden">
+                <div class="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-emerald-500 via-sky-400 to-rose-400" style="width: ${Math.max(4, pct)}%"></div>
               </div>
-              <div class="flex justify-between text-[10px] text-slate-500 tabular-nums">
-                <span>低 ${fmtPrice(lo, h.currency)}</span>
-                <span class="text-slate-300 font-medium">現價 ${fmtPrice(h.price, h.currency)}${estimated ? ' (歷史估算)' : ''}</span>
-                <span>高 ${fmtPrice(hi, h.currency)}</span>
-              </div>` : `<p class="text-[10px] text-slate-500">現價 ${fmtPrice(h.price, h.currency)} · 連線 Proxy 後自動同步 52 週高低點</p>`}
+              <div class="flex justify-between gap-1 text-[10px] text-slate-500 tabular-nums">
+                <span class="shrink-0">低 ${fmtPrice(lo, h.currency)}</span>
+                <span class="text-slate-300 font-medium truncate">現價 ${fmtPrice(h.price, h.currency)}${rangeNote ? ` (${rangeNote})` : ''}</span>
+                <span class="shrink-0">高 ${fmtPrice(hi, h.currency)}</span>
+              </div>
             </div>
           `;
         }).join('');
@@ -4367,9 +4412,12 @@
                 </div>
                 <p class="text-[11px] text-slate-300 mt-0.5">${sanitizeText(p.name)} · 現價 ${fmtPrice(p.price, p.currency)}</p>
               </div>
-              <button type="button" data-addwatch="${sanitizeText(p.symbol)}" class="add-discover-watch px-2 py-1 rounded-lg text-[10px] font-semibold border transition shrink-0 ${
-                isWatched ? 'bg-slate-800 text-slate-400 border-slate-700' : 'bg-sky-500/20 text-sky-300 border-sky-400/40 hover:bg-sky-500/30'
-              }">${isWatched ? '已自選' : '+ 自選'}</button>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-chart-sym="${sanitizeText(p.symbol)}" data-chart-name="${sanitizeText(p.name)}" data-chart-type="${sanitizeText(p.type)}" data-chart-cur="${sanitizeText(p.currency)}" data-chart-price="${p.price}" data-chart-prev="${p.prevClose || p.price}" class="px-2 py-1 rounded-lg text-[10px] font-semibold bg-indigo-500/20 text-indigo-200 border border-indigo-400/40 hover:bg-indigo-500/30 transition">點看走勢</button>
+                <button type="button" data-addwatch="${sanitizeText(p.symbol)}" class="add-discover-watch px-2 py-1 rounded-lg text-[10px] font-semibold border transition ${
+                  isWatched ? 'bg-slate-800 text-slate-400 border-slate-700' : 'bg-sky-500/20 text-sky-300 border-sky-400/40 hover:bg-sky-500/30'
+                }">${isWatched ? '已自選' : '+ 自選'}</button>
+              </div>
             </div>
             <p class="text-[10px] text-slate-300 leading-relaxed">${reasons.length ? reasons.join(' · ') : '估值數據待同步，具題材/分散配置價值'}</p>
             <div class="flex items-center justify-between text-[9px] text-slate-500">
@@ -4454,9 +4502,12 @@
                 </div>
                 <p class="text-[11px] text-slate-300 mt-0.5 truncate">${sanitizeText(h.name)}</p>
               </div>
-              <div class="text-right shrink-0">
+              <div class="text-right shrink-0 space-y-1">
                 <span class="inline-block text-[10px] px-2 py-0.5 rounded-lg border font-bold ${sig.badgeCls}">P${sig.action === "SELL" ? 1 : (sig.action === "BUY" ? 2 : 3)} · ${sig.label}</span>
-                <p class="text-[10px] text-slate-400 mt-0.5 tabular-nums">${fmtPrice(h.price, h.currency)}</p>
+                <div class="flex items-center justify-end gap-1.5">
+                  <span class="text-[10px] text-slate-400 tabular-nums">${fmtPrice(h.price, h.currency)}</span>
+                  <button type="button" data-chart-sym="${sanitizeText(h.symbol)}" data-chart-name="${sanitizeText(h.name)}" data-chart-type="${sanitizeText(h.type)}" data-chart-cur="${sanitizeText(h.currency)}" data-chart-price="${h.price}" data-chart-prev="${h.prevClose || h.price}" class="px-1.5 py-0.5 rounded bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-200 border border-indigo-400/40 text-[9px] font-semibold transition">點看走勢</button>
+                </div>
               </div>
             </div>
             <p class="text-[10px] text-slate-300 leading-relaxed pt-1 border-t border-slate-800/70">${sig.reasons.join(' · ')}</p>
@@ -4969,7 +5020,10 @@
       if (btnAddW) {
         btnAddW.addEventListener('click', () => {
           const wrap = document.getElementById('watchlistPresetChips');
-          wrap.innerHTML = Object.values(MARKET_PRESETS).map(p =>
+          const topWatchKeys = ['2330', '0050', '00935', 'VOO', 'AAPL'];
+          const quickPresets = topWatchKeys.map(k => MARKET_PRESETS[k]).filter(Boolean);
+          const finalWatchPresets = quickPresets.length >= 5 ? quickPresets.slice(0, 5) : Object.values(MARKET_PRESETS).slice(0, 5);
+          wrap.innerHTML = finalWatchPresets.map(p =>
             `<button type="button" data-wpreset="${p.symbol}" class="wpreset-chip px-2 py-1 rounded-lg bg-slate-800 hover:bg-sky-500/20 border border-slate-700 text-[11px] text-slate-200 transition">${p.symbol} ${p.name}</button>`
           ).join('');
           document.querySelectorAll('.wpreset-chip').forEach(chip => {
@@ -4989,13 +5043,14 @@
           m.classList.remove('hidden'); m.classList.add('flex');
         });
       }
+      const closeWatchModal = () => {
+        const m = document.getElementById('watchlistModal');
+        if (m) { m.classList.add('hidden'); m.classList.remove('flex'); }
+      };
       const btnCloseW = document.getElementById('btnCloseWatchlist');
-      if (btnCloseW) {
-        btnCloseW.addEventListener('click', () => {
-          const m = document.getElementById('watchlistModal');
-          m.classList.add('hidden'); m.classList.remove('flex');
-        });
-      }
+      if (btnCloseW) btnCloseW.addEventListener('click', closeWatchModal);
+      const btnCancelW = document.getElementById('btnCancelWatchlist');
+      if (btnCancelW) btnCancelW.addEventListener('click', closeWatchModal);
       const wForm = document.getElementById('watchlistForm');
       if (wForm) {
         wForm.addEventListener('submit', e => {
@@ -5564,25 +5619,40 @@
       }
 
       if (!points) {
-        const n = 26;
+        const n = currentIntradayRange === '5y' ? 30 : (currentIntradayRange === '2y' ? 24 : 26);
+        const spanDaysMap = { '1d': 0, '5d': 7, '1mo': 30, '1y': 365, '2y': 730, '5y': 1825 };
+        const spanDays = spanDaysMap[currentIntradayRange] ?? 0;
+        const nowTs = Date.now();
         points = [];
-        let cur = info.prevClose || info.price;
+        const startRatio = currentIntradayRange === '5y' ? 0.65 : (currentIntradayRange === '2y' ? 0.78 : (currentIntradayRange === '1y' ? 0.85 : 1));
+        let cur = spanDays > 0 ? info.price * startRatio : (info.prevClose || info.price);
         for (let i = 0; i < n; i++) {
           const frac = i / (n - 1);
-          const hh = info.type === 'TW' ? 9 + Math.floor((frac * 270) / 60) : 9 + Math.floor((30 + frac * 390) / 60);
-          const mm = info.type === 'TW' ? Math.floor((frac * 270) % 60) : Math.floor((30 + frac * 390) % 60);
+          let tLabel = '';
+          if (spanDays === 0) {
+            const hh = info.type === 'TW' ? 9 + Math.floor((frac * 270) / 60) : 9 + Math.floor((30 + frac * 390) / 60);
+            const mm = info.type === 'TW' ? Math.floor((frac * 270) % 60) : Math.floor((30 + frac * 390) % 60);
+            tLabel = `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`;
+          } else {
+            const dPt = new Date(nowTs - (1 - frac) * spanDays * 86400000);
+            tLabel = (currentIntradayRange === '2y' || currentIntradayRange === '5y')
+              ? `${dPt.getFullYear()}/${String(dPt.getMonth()+1).padStart(2,'0')}`
+              : `${dPt.getMonth()+1}/${dPt.getDate()}`;
+          }
           const drift = (info.price - cur) / Math.max(1, (n - i));
-          const wave = Math.sin(i * 0.9) * (info.price * 0.003);
-          cur = i === n - 1 ? info.price : cur + drift + wave;
+          const amp = spanDays >= 365 ? 0.025 : (spanDays > 0 ? 0.01 : 0.003);
+          const wave = Math.sin(i * 0.9) * (info.price * amp);
+          cur = i === n - 1 ? info.price : Math.max(0.01, cur + drift + wave);
           points.push({
-            time: `${String(hh).padStart(2,'0')}:${String(mm).padStart(2,'0')}`,
+            time: tLabel,
             price: Number(cur.toFixed(2)),
             volume: Math.round((info.price * 100) * (0.4 + Math.abs(Math.cos(i * 0.6))))
           });
         }
-        noteEl.textContent = '模擬參考走勢（連線 Worker v5 後顯示 Yahoo Finance 真實 5 分鐘盤中線圖與成交量）';
+        noteEl.textContent = `模擬參考走勢（連線 Worker v7 後顯示 Yahoo Finance 真實 ${currentIntradayRange.toUpperCase()} 線圖與成交量）`;
       } else {
-        noteEl.textContent = '資料來源：Yahoo Finance 今日 5 分鐘盤中成交價與成交量（經 Cloudflare Worker v5 代理）';
+        const rangeNameZh = { '1d': '當日 5 分鐘', '5d': '週線 (30分)', '1mo': '月線 (日K)', '1y': '年線 (週K)', '2y': '2 年線 (週K)', '5y': '5 年線 (月K)' };
+        noteEl.textContent = `資料來源：Yahoo Finance ${rangeNameZh[currentIntradayRange] || currentIntradayRange} 價量（經 Cloudflare Worker v7 代理）`;
       }
 
       const canvas = document.getElementById('intradayChart');
@@ -5638,6 +5708,18 @@
     }
     document.addEventListener('click', e => {
       if (e.target.closest('#btnCancelAsset')) { closeAssetModal(); }
+      const chartBtn = e.target.closest('[data-chart-sym]');
+      if (chartBtn) {
+        openIntradayModal({
+          symbol: chartBtn.dataset.chartSym,
+          name: chartBtn.dataset.chartName || chartBtn.dataset.chartSym,
+          type: chartBtn.dataset.chartType || 'US',
+          currency: chartBtn.dataset.chartCur || 'USD',
+          price: Number(chartBtn.dataset.chartPrice) || 0,
+          prevClose: Number(chartBtn.dataset.chartPrev) || Number(chartBtn.dataset.chartPrice) || 0
+        });
+        return;
+      }
       if (e.target.closest('#btnJumpDiscover')) {
         const el = document.getElementById('discoverSection');
         if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -5651,17 +5733,30 @@
     async function fetchDashboardNews() {
       const box = document.getElementById('dashboardNewsList');
       if (!box) return;
-      const topSyms = state.holdings.filter(h => h.type === 'TW' || h.type === 'US').slice(0, 4);
-      const q = topSyms.map(h => h.name || h.symbol).join(' OR ') || '台股 ETF 美股';
+      const heldSet = new Set(state.holdings.map(h => String(h.symbol || '').toUpperCase()));
+      const heldTw = state.holdings.filter(h => h.type === 'TW').slice(0, 3);
+      const heldUs = state.holdings.filter(h => h.type === 'US').slice(0, 3);
+      const discoverSyms = Object.values(MARKET_PRESETS)
+        .filter(p => (p.type === 'TW' || p.type === 'US') && !heldSet.has(String(p.symbol || '').toUpperCase()))
+        .slice(0, 3);
+      const allTopics = [...heldTw, ...heldUs, ...discoverSyms];
+      const qTw = [...heldTw.map(h => h.name || h.symbol), ...discoverSyms.filter(p => p.type === 'TW').map(p => p.name || p.symbol)].join(' OR ') || '台股 ETF 台積電';
+      const qGlobal = [...heldUs.map(h => h.symbol), ...discoverSyms.filter(p => p.type === 'US').map(p => p.symbol)].join(' OR ') || 'AAPL NVDA VOO';
       const endpoint = (state.apiConfig && state.apiConfig.endpoint || '').trim();
       if (!endpoint || !endpoint.startsWith('https://')) {
-        box.innerHTML = `<p class="text-[11px] text-slate-400 mb-1.5">尚未連線 Worker v6 即時新聞代理，可先直接點擊以下快捷搜尋：</p><div class="flex flex-wrap gap-1.5">${topSyms.map(h => `<a href="https://news.google.com/search?q=${encodeURIComponent(h.symbol + ' ' + h.name)}&hl=zh-TW&gl=TW" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-500/20 border border-slate-700 text-sky-300 text-[10px]">${sanitizeText(h.symbol)} ${sanitizeText(h.name)} ↗</a>`).join('')}</div>`;
+        box.innerHTML = `<p class="text-[11px] text-slate-400 mb-2">尚未連線 Worker v7 即時新聞代理，可直接點擊國內外主流媒體搜尋（含庫存＋關注標的）：</p>
+          <div class="flex flex-wrap gap-1.5">${allTopics.map(h => {
+            const isGlobal = h.type === 'US';
+            const mediaSite = isGlobal ? 'site:reuters.com OR site:bloomberg.com OR site:cnbc.com OR site:wsj.com' : 'site:money.udn.com OR site:ctee.com.tw OR site:news.cnyes.com OR site:cna.com.tw';
+            const hl = isGlobal ? 'en-US&gl=US' : 'zh-TW&gl=TW';
+            return `<a href="https://news.google.com/search?q=${encodeURIComponent(h.symbol + ' ' + (h.name || '') + ' (' + mediaSite + ')')}&hl=${hl}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-500/20 border border-slate-700 text-[10px] ${isGlobal ? 'text-indigo-300' : 'text-sky-300'}">${isGlobal ? '國際' : '國內'} · ${sanitizeText(h.symbol)} ${sanitizeText(h.name || '')} ↗</a>`;
+          }).join('')}</div>`;
         return;
       }
-      box.innerHTML = `<p class="text-[11px] text-slate-400">正在讀取持股相關新聞…</p>`;
+      box.innerHTML = `<p class="text-[11px] text-slate-400">正在讀取國內外主流財經媒體新聞（含庫存與建議關注標的）…</p>`;
       try {
         const sep = endpoint.includes('?') ? '&' : '?';
-        const resp = await fetch(`${endpoint}${sep}news=1&q=${encodeURIComponent(q)}`, { cache: 'no-store' });
+        const resp = await fetch(`${endpoint}${sep}news=1&q=${encodeURIComponent(qTw)}&qGlobal=${encodeURIComponent(qGlobal)}`, { cache: 'no-store' });
         if (!resp.ok) throw new Error('HTTP ' + resp.status);
         const data = await resp.json();
         const items = (data && Array.isArray(data.news)) ? data.news : [];
@@ -5669,14 +5764,21 @@
           box.innerHTML = `<p class="text-[11px] text-slate-400">暫無最新新聞，請稍後再試。</p>`;
           return;
         }
-        box.innerHTML = items.map(n => `
-          <a href="${sanitizeText(n.url)}" target="_blank" rel="noopener" class="block p-2.5 rounded-xl bg-slate-900/75 border border-slate-800/80 hover:border-sky-500/40 transition">
-            <p class="text-xs font-semibold text-slate-100 leading-snug">${sanitizeText(n.title)}</p>
-            <p class="text-[10px] text-slate-500 mt-1">${sanitizeText(n.source || '新聞')}${n.pubDate ? ' · ' + sanitizeText(n.pubDate.slice(0, 16)) : ''}</p>
-          </a>
-        `).join('');
+        box.innerHTML = items.map(n => {
+          const isGlobal = n.region === 'GLOBAL';
+          const badge = isGlobal
+            ? '<span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-200 border border-indigo-400/35 text-[9px] font-bold shrink-0">國際財經</span>'
+            : '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-200 border border-sky-400/35 text-[9px] font-bold shrink-0">國內財經</span>';
+          return `<a href="${sanitizeText(n.url)}" target="_blank" rel="noopener" class="block p-2.5 rounded-xl bg-slate-900/75 border border-slate-800/80 hover:border-sky-500/40 transition">
+            <div class="flex items-start gap-2">
+              ${badge}
+              <p class="text-xs font-semibold text-slate-100 leading-snug min-w-0">${sanitizeText(n.title)}</p>
+            </div>
+            <p class="text-[10px] text-slate-500 mt-1">${sanitizeText(n.source || (isGlobal ? '國際媒體' : '國內媒體'))}${n.pubDate ? ' · ' + sanitizeText(n.pubDate.slice(0, 16)) : ''}</p>
+          </a>`;
+        }).join('');
       } catch (_) {
-        box.innerHTML = `<p class="text-[11px] text-slate-400">新聞載入失敗，請確認已部署 Worker v6。</p>`;
+        box.innerHTML = `<p class="text-[11px] text-slate-400">新聞載入失敗，請確認已部署 Worker v7。</p>`;
       }
     }
   </script>
@@ -5693,11 +5795,13 @@
         </button>
       </div>
       <div class="flex flex-wrap items-center justify-between gap-2 text-[10px]">
-        <div id="intradayRangePills" class="flex items-center gap-0.5 bg-slate-900/90 border border-slate-800 rounded-lg p-0.5">
+        <div id="intradayRangePills" class="flex flex-wrap items-center gap-0.5 bg-slate-900/90 border border-slate-800 rounded-lg p-0.5">
           <button data-irng="1d" type="button" class="irng-btn px-2 py-1 rounded font-semibold transition">當日</button>
           <button data-irng="5d" type="button" class="irng-btn px-2 py-1 rounded font-semibold transition">週線</button>
           <button data-irng="1mo" type="button" class="irng-btn px-2 py-1 rounded font-semibold transition">月線</button>
           <button data-irng="1y" type="button" class="irng-btn px-2 py-1 rounded font-semibold transition">年線</button>
+          <button data-irng="2y" type="button" class="irng-btn px-2 py-1 rounded font-semibold transition">2年</button>
+          <button data-irng="5y" type="button" class="irng-btn px-2 py-1 rounded font-semibold transition">5年</button>
         </div>
         <div class="flex items-center gap-2 text-slate-300">
           <label class="inline-flex items-center gap-1 cursor-pointer"><input id="chkMa5" type="checkbox" class="accent-amber-400 w-3 h-3" checked />MA5</label>
