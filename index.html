@@ -343,7 +343,7 @@
             <button id="btnRefreshNews" type="button" class="text-[10px] px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 transition">重新整理</button>
           </div>
           <div id="dashboardNewsList" class="space-y-2 text-xs">
-            <p class="text-[11px] text-slate-400">點選「重新整理」或連線 Cloudflare Worker v6 載入持股相關即時新聞。</p>
+            <p class="text-[11px] text-slate-400">正在載入持股與建議關注標的之國內外主流財經新聞…</p>
           </div>
         </div>
       </section>
@@ -649,22 +649,33 @@
           </div>
 
           <!-- Forecast KPIs -->
-          <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800/80">
-            <div class="bg-slate-900/70 rounded-xl p-2.5">
-              <p class="text-[10px] text-slate-400">期滿預估總資產</p>
-              <p id="fcFinalVal" class="text-xs sm:text-sm font-bold text-white tabular-nums mt-0.5">--</p>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-slate-800/80">
+            <div class="min-w-0 bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+              <p id="fcFinalLabel" class="text-[10px] text-slate-400">期滿預估總資產</p>
+              <p id="fcFinalVal" class="text-sm sm:text-base font-extrabold text-white tabular-nums mt-0.5 break-words leading-tight">--</p>
             </div>
-            <div class="bg-slate-900/70 rounded-xl p-2.5">
-              <p class="text-[10px] text-slate-400">累計投入本金</p>
-              <p id="fcPrincipalVal" class="text-xs sm:text-sm font-bold text-slate-200 tabular-nums mt-0.5">--</p>
+            <div class="min-w-0 bg-slate-900/80 border border-slate-800 rounded-xl p-3">
+              <p class="text-[10px] text-slate-400">累計投入本金（含現值）</p>
+              <p id="fcPrincipalVal" class="text-sm sm:text-base font-extrabold text-slate-200 tabular-nums mt-0.5 break-words leading-tight">--</p>
             </div>
-            <div class="bg-slate-900/70 rounded-xl p-2.5">
-              <p class="text-[10px] text-slate-400">預估複利增益</p>
-              <p id="fcGainVal" class="text-xs sm:text-sm font-bold text-emerald-400 tabular-nums mt-0.5">--</p>
+            <div class="min-w-0 bg-slate-900/80 border border-emerald-500/25 rounded-xl p-3">
+              <p class="text-[10px] text-emerald-300/80">預估複利增益</p>
+              <p id="fcGainVal" class="text-sm sm:text-base font-extrabold text-emerald-400 tabular-nums mt-0.5 break-words leading-tight">--</p>
             </div>
           </div>
 
-          <div class="relative h-64">
+          <!-- Chart Legend & Alignment Guide -->
+          <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/75 border border-slate-800/90 text-[10px]">
+            <div class="flex flex-wrap items-center gap-3 text-slate-300">
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 bg-cyan-400 rounded inline-block"></span>歷史市值（實線）</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 border-t-2 border-dashed border-amber-400 inline-block"></span>今天分隔線</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 border-t-2 border-dashed border-indigo-400 inline-block"></span>未來預估（虛線）</span>
+              <span class="inline-flex items-center gap-1.5"><span class="w-3 h-0.5 border-t-2 border-dotted border-slate-400 inline-block"></span>累計本金</span>
+            </div>
+            <span id="fcAxisSummary" class="text-cyan-300 font-semibold tabular-nums">等比例時間軸</span>
+          </div>
+
+          <div class="relative h-72 bg-slate-950/45 border border-slate-800/80 rounded-2xl p-2.5">
             <canvas id="forecastChart"></canvas>
           </div>
         </div>
@@ -3762,18 +3773,27 @@
       let histPlotData = [];
       let fcValPlotData = valSeries;
       let fcPrinPlotData = prinSeries;
+      let todayIdx = -1;
+      const fStartVal = Number(metrics.totalVal) || 0;
+      const fMonthAddCur = state.currency === 'TWD'
+        ? (Number(state.forecast.monthlyAddTwd) || 0)
+        : (Number(state.forecast.monthlyAddTwd) || 0) / (state.fxRate || 32.5);
+      const fcAxisEl = document.getElementById('fcAxisSummary');
+      const fcFinalLbl = document.getElementById('fcFinalLabel');
+      const fCagr = (scenario === 'custom'
+        ? (Number(state.forecast.customRatePct) || 0) / 100
+        : ((SCENARIO_RATES[scenario] && SCENARIO_RATES[scenario].rate) || 0.085));
+
       if (fHistMode !== 'NONE') {
         const fHist = computeHistoricalPortfolioSeries(metrics.enriched, fHistMode, 'ALL');
         const prefixLabels = fHist.labels.slice(0, -1); // exclude duplicate '今天'
         const histStepsF = Math.max(1, prefixLabels.length);
         const fRangeDaysMap = { '1W': 7, '1M': 30, '1Y': 365, '2Y': 730 };
+        const fRangeNameZh = { '1W': '1 週', '1M': '1 個月', '1Y': '1 年', '2Y': '2 年' };
         const fHistDays = fRangeDaysMap[fHistMode] || 365;
         const fStepDays = fHistDays / histStepsF;
-        const fFutureSteps = histStepsF; // equal interval count & spacing past vs future
+        const fFutureSteps = histStepsF;
         const fNow = new Date();
-        const fCagr = (SCENARIO_RATES[scenario] && SCENARIO_RATES[scenario].rate) || 0.08;
-        const fMonthAdd = (Number(state.forecast.monthlyContribution) || 0);
-        const fStartVal = metrics.totalValue || 0;
         const fFcLabels = ['今天'];
         const fFcVal = [Number(fStartVal.toFixed(0))];
         const fFcPrin = [Number(fStartVal.toFixed(0))];
@@ -3787,90 +3807,138 @@
               ? `${dAhead.getMonth()+1}/${dAhead.getDate()}`
               : `${dAhead.getFullYear().toString().slice(-2)}/${String(dAhead.getMonth()+1).padStart(2,'0')}`
           );
-          const contribTotal = fMonthAdd * monthsAhead;
+          const contribTotal = fMonthAddCur * monthsAhead;
           const compoundedBase = fStartVal * Math.pow(1 + fCagr, yearsAhead);
           const rMonth = Math.pow(1 + fCagr, 1 / 12) - 1;
-          const contribFv = rMonth > 0 ? fMonthAdd * ((Math.pow(1 + rMonth, monthsAhead) - 1) / rMonth) : contribTotal;
+          const contribFv = Math.abs(rMonth) > 1e-6
+            ? fMonthAddCur * ((Math.pow(1 + rMonth, monthsAhead) - 1) / rMonth)
+            : contribTotal;
           fFcVal.push(Number((compoundedBase + contribFv).toFixed(0)));
           fFcPrin.push(Number((fStartVal + contribTotal).toFixed(0)));
         }
+        todayIdx = prefixLabels.length;
         fullLabels = prefixLabels.concat(fFcLabels);
-        histPlotData = fHist.values.concat(new Array(fFcLabels.length - 1).fill(null));
+        // Join historical line seamlessly at today's exact net worth
+        const joinedHist = fHist.values.slice(0, -1).concat([Number(fStartVal.toFixed(0))]);
+        histPlotData = joinedHist.concat(new Array(fFcLabels.length - 1).fill(null));
         fcValPlotData = new Array(prefixLabels.length).fill(null).concat(fFcVal);
         fcPrinPlotData = new Array(prefixLabels.length).fill(null).concat(fFcPrin);
+
+        const endVal = fFcVal[fFcVal.length - 1];
+        const endPrin = fFcPrin[fFcPrin.length - 1];
+        document.getElementById('fcFinalVal').textContent = fmtMoney(endVal);
+        document.getElementById('fcPrincipalVal').textContent = fmtMoney(endPrin);
+        document.getElementById('fcGainVal').textContent = fmtMoney(endVal - endPrin, state.currency, true);
+        if (fcFinalLbl) fcFinalLbl.textContent = `未來 ${fRangeNameZh[fHistMode]} 預估總資產`;
+        if (fcAxisEl) fcAxisEl.textContent = `過去 ${fRangeNameZh[fHistMode]}｜未來 ${fRangeNameZh[fHistMode]}（年化 ${(fCagr*100).toFixed(1)}%）`;
       } else {
         histPlotData = new Array(labels.length).fill(null);
+        if (fcFinalLbl) fcFinalLbl.textContent = `期滿（${state.forecast.years} 年）預估總資產`;
+        if (fcAxisEl) fcAxisEl.textContent = `純未來模擬 ${state.forecast.years} 年（年化 ${(fCagr*100).toFixed(1)}%）`;
       }
+
+      const todayDividerPlugin = {
+        id: 'todayDivider',
+        afterDatasetsDraw(chart) {
+          if (todayIdx < 0 || !chart.scales || !chart.scales.x || !chart.scales.y) return;
+          const x = chart.scales.x.getPixelForValue(todayIdx);
+          const { top, bottom } = chart.chartArea;
+          const ctx = chart.ctx;
+          ctx.save();
+          ctx.beginPath();
+          ctx.setLineDash([4, 4]);
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.75)';
+          ctx.lineWidth = 1.5;
+          ctx.moveTo(x, top);
+          ctx.lineTo(x, bottom);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#fbbf24';
+          ctx.font = 'bold 10px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('今天', x, top + 10);
+          ctx.restore();
+        }
+      };
 
       const fcCanvas = document.getElementById('forecastChart');
       const scenarioColor = (SCENARIO_RATES[scenario] && SCENARIO_RATES[scenario].color) || '#818cf8';
       if (charts.forecast) {
-        charts.forecast.data.labels = fullLabels;
-        charts.forecast.data.datasets[0].data = fcValPlotData;
-        charts.forecast.data.datasets[0].borderColor = scenarioColor;
-        charts.forecast.data.datasets[1].data = fcPrinPlotData;
-        if (charts.forecast.data.datasets[2]) {
-          charts.forecast.data.datasets[2].data = histPlotData;
-        }
-        charts.forecast.update('none');
-      } else {
-        charts.forecast = new Chart(fcCanvas, {
-          type: 'line',
-          data: {
-            labels: fullLabels,
-            datasets: [
-              {
-                label: '預估總資產',
-                data: fcValPlotData,
-                borderColor: scenarioColor,
-                backgroundColor: 'rgba(56,189,248,0.14)',
-                fill: true,
-                tension: 0.3,
-                borderWidth: 2.5
-              },
-              {
-                label: '累計投入本金',
-                data: fcPrinPlotData,
-                borderColor: '#64748b',
-                borderDash: [5, 4],
-                tension: 0.1,
-                borderWidth: 2
-              },
-              {
-                label: '歷史市值（今日持股×當時價）',
-                data: histPlotData,
-                borderColor: '#22d3ee',
-                backgroundColor: 'rgba(34,211,238,0.08)',
-                fill: true,
-                tension: 0.25,
-                borderWidth: 2.5
-              }
-            ]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            interaction: { mode: 'index', intersect: false },
-            plugins: {
-              legend: { labels: { color: '#cbd5e1', font: { size: 11 } } },
-              tooltip: {
-                callbacks: { label: ctx => `${ctx.dataset.label}: ${fmtMoney(ctx.raw)}` }
-              }
+        charts.forecast.destroy();
+        charts.forecast = null;
+      }
+      charts.forecast = new Chart(fcCanvas, {
+        type: 'line',
+        data: {
+          labels: fullLabels,
+          datasets: [
+            {
+              label: '歷史市值（實線）',
+              data: histPlotData,
+              borderColor: '#22d3ee',
+              backgroundColor: 'rgba(34,211,238,0.14)',
+              fill: true,
+              tension: 0.25,
+              borderWidth: 2.5,
+              pointRadius: 2.5,
+              pointBackgroundColor: '#22d3ee',
+              spanGaps: false
             },
-            scales: {
-              x: { grid: { color: 'rgba(148,163,184,0.08)' }, ticks: { color: '#94a3b8', font: { size: 10 } } },
-              y: {
-                grid: { color: 'rgba(148,163,184,0.08)' },
-                ticks: {
-                  color: '#94a3b8',
-                  font: { size: 10 },
-                  callback: v => state.currency === 'TWD' ? `${(v / 10000).toFixed(0)}萬` : `$${(v / 1000).toFixed(0)}k`
-                }
+            {
+              label: `未來預估資產（年化 ${(fCagr*100).toFixed(1)}%）`,
+              data: fcValPlotData,
+              borderColor: scenarioColor,
+              backgroundColor: 'rgba(129,140,248,0.14)',
+              borderDash: [6, 4],
+              fill: true,
+              tension: 0.28,
+              borderWidth: 2.5,
+              pointRadius: 2.5,
+              pointBackgroundColor: scenarioColor,
+              spanGaps: false
+            },
+            {
+              label: '累計投入本金',
+              data: fcPrinPlotData,
+              borderColor: '#94a3b8',
+              borderDash: [3, 4],
+              tension: 0.1,
+              borderWidth: 1.8,
+              pointRadius: 0,
+              spanGaps: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          layout: { padding: { top: 16 } },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: ctx => ctx.raw === null ? null : `${ctx.dataset.label}: ${fmtMoney(ctx.raw)}`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(148,163,184,0.08)' },
+              ticks: { color: '#94a3b8', font: { size: 10 }, maxTicksLimit: 9, autoSkip: true }
+            },
+            y: {
+              grid: { color: 'rgba(148,163,184,0.08)' },
+              ticks: {
+                color: '#94a3b8',
+                font: { size: 10 },
+                callback: v => state.currency === 'TWD' ? `${(v / 10000).toFixed(0)}萬` : `$${(v / 1000).toFixed(0)}k`
               }
             }
           }
-        });
-      }
+        },
+        plugins: [todayDividerPlugin]
+      });
 
       // Monthly Dividend Forecast Chart (1月-12月) synced with calcTaiwanDividendTaxes & actual payDate months
       const fcTax = calcTaiwanDividendTaxes(metrics);
@@ -5563,6 +5631,7 @@
       renderPresetChips();
       bindEvents();
       switchTab('dashboard');
+      fetchDashboardNews();
       startLiveLoop();
       if (state.security && state.security.enabled && state.security.passHash) {
         lockAppNow();
@@ -5778,7 +5847,13 @@
           </a>`;
         }).join('');
       } catch (_) {
-        box.innerHTML = `<p class="text-[11px] text-slate-400">新聞載入失敗，請確認已部署 Worker v7。</p>`;
+        box.innerHTML = `<p class="text-[11px] text-amber-300/90 mb-2">即時新聞暫時無法透過 Worker 讀取（請確認已部署 Worker v7），以下提供國內外主流媒體直達連結：</p>
+          <div class="flex flex-wrap gap-1.5">${allTopics.map(h => {
+            const isGlobal = h.type === 'US';
+            const mediaSite = isGlobal ? 'site:reuters.com OR site:bloomberg.com OR site:cnbc.com OR site:wsj.com' : 'site:money.udn.com OR site:ctee.com.tw OR site:news.cnyes.com OR site:cna.com.tw';
+            const hl = isGlobal ? 'en-US&gl=US' : 'zh-TW&gl=TW';
+            return `<a href="https://news.google.com/search?q=${encodeURIComponent(h.symbol + ' ' + (h.name || '') + ' (' + mediaSite + ')')}&hl=${hl}" target="_blank" rel="noopener" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-sky-500/20 border border-slate-700 text-[10px] ${isGlobal ? 'text-indigo-300' : 'text-sky-300'}">${isGlobal ? '國際' : '國內'} · ${sanitizeText(h.symbol)} ${sanitizeText(h.name || '')} ↗</a>`;
+          }).join('')}</div>`;
       }
     }
   </script>
